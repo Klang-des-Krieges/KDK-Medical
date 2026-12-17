@@ -2,7 +2,7 @@
 
 `KDK-Medical` passt **ACE Medical Core Dev** (`6586079789278413`) so an, dass sich normale Gefechte bis zur tödlichen Verwundung wie im Basisspiel anfühlen, tödliche Treffer (außer Kopfschüssen, Stürzen und Overkill) jedoch einen kritischen Zustand erzeugen, für den ein Sanitäter nötig ist.
 
-**Abhängigkeiten:** Arma Reforger, `ACE Core Dev` (`65AD7D0D9941A380`), `ACE Medical Core Dev` (`6586079789278413`), `KDK-Core` (`6A70C684F641059A`). `ACE Medical Hitzones Dev` wird nicht verwendet; `KDK-Core` bleibt frei von ACE-Abhängigkeiten.
+**Abhängigkeiten:** Arma Reforger, `ACE Core Dev` (`65AD7D0D9941A380`), `ACE Medical Core Dev` (`6586079789278413`), `KDK-Core` (`6A70C684F641059A`), `WCS_LoadoutEditor` (`61D57616CAFBB23D`). `ACE Medical Hitzones Dev` wird nicht verwendet; `KDK-Core` bleibt frei von ACE-Abhängigkeiten.
 
 ## Konfiguration (`$profile:KDK_Medical.json`)
 
@@ -66,4 +66,4 @@ Wichtige Standardwerte:
 
 ## Kompatibilität
 
-- **WCS_LoadoutEditor / JXPLoadoutEditor / KDK-Arsenal**: `MedicalKit_01_base.et` wird zwischen WCS (`m_Size SLOT_1x1` auf Komponente `{5E4E8A7876A50FDC}`) und ACE Medical Core Dev (`ACE_Medical_MedicalKitInventoryStorageComponent` auf derselben Komponenten-ID `{5E4E8A7876A50FDC}`) zusammengeführt. In `KDK-Arsenal` sind Epinephrin-Einträge nicht in `PPX_InventoryItems_EntityCatalog_US/USSR.conf` enthalten, und die Sanitäter-Loadouts `KDK_US_Medic.et` sowie `KDK_USSR_Medic.et` tragen jeweils das passende `MedicalKit`.
+- **WCS_LoadoutEditor / JXPLoadoutEditor / KDK-Arsenal**: `WCS_LoadoutEditor` überschreibt auf `MedicalKit_01_base.et` die Komponente `{5E4E8A7876A50FDC}` mit `SCR_UniversalInventoryStorageComponent` (`m_Size SLOT_1x1`). Da `KDK-Medical` von beiden Mods abhängt, lädt es danach und stellt `ACE_Medical_MedicalKitInventoryStorageComponent` auf `{5E4E8A7876A50FDC}` samt `m_Size SLOT_1x1` und den ACE-`MultiSlots` wieder her (so bleibt das MedicalKit auch für `MedicalKit_01_USSR.et` vollständig erhalten). Zusätzlich prüft `KDK_MedicalHelper.IsMedicalKitItem` auf `ACE_Medical_MedicalKitInventoryStorageComponent` sowie tragbare `SCR_HealSupportStationComponent`-Items. In `KDK-Arsenal` sind Epinephrin-Einträge nicht in `PPX_InventoryItems_EntityCatalog_US/USSR.conf` enthalten, und die Sanitäter-Loadouts `KDK_US_Medic.et` sowie `KDK_USSR_Medic.et` tragen jeweils das passende `MedicalKit`.

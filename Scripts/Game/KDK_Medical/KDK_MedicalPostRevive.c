@@ -122,7 +122,7 @@ modded class SCR_HealSupportStationComponent : SCR_BaseDamageHealSupportStationC
 	{
 		super.OnExecutedServer(actionOwner, actionUser, action);
 
-		if (!GetOwner() || !GetOwner().FindComponent(ACE_Medical_MedicalKitInventoryStorageComponent))
+		if (!KDK_MedicalHelper.IsMedicalKitItem(GetOwner()))
 			return;
 
 		SCR_BaseDamageHealSupportStationAction damageHealAction = SCR_BaseDamageHealSupportStationAction.Cast(action);

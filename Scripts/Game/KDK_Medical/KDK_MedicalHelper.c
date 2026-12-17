@@ -33,7 +33,13 @@ sealed class KDK_MedicalHelper
 
 	static bool IsMedicalKitItem(IEntity item)
 	{
-		return item && item.FindComponent(ACE_Medical_MedicalKitInventoryStorageComponent);
+		if (!item)
+			return false;
+
+		if (item.FindComponent(ACE_Medical_MedicalKitInventoryStorageComponent))
+			return true;
+
+		return item.FindComponent(SCR_HealSupportStationComponent) != null && item.FindComponent(InventoryItemComponent) != null;
 	}
 
 	static bool IsMedicSpeedConsumable(SCR_EConsumableType consumableType)
