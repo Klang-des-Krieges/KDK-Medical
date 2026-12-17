@@ -7,16 +7,77 @@ GameProject {
  }
  Configurations {
   GameProjectConfig PC {
+   WidgetManagerSettings WidgetManagerSettings "{6A7E4D1C8B2F9044}" {
+    StringTables {
+     StringTableDefinition "{6A7E4D1C8B2F9043}" {
+      StringTableSource "{6A7E4D1C8B2F9042}Language/KDK_Medical_Translations.st"
+      Languages {
+       LanguageDefinition "{6A7E4D1C8B2F9101}" {
+        Code "cs_cz"
+        StringTableRuntime "{6A7E4D1C8B2F9201}Language/KDK_Medical_Translations.cs_cz.conf"
+       }
+       LanguageDefinition "{6A7E4D1C8B2F9102}" {
+        Code "de_de"
+        StringTableRuntime "{6A7E4D1C8B2F9202}Language/KDK_Medical_Translations.de_de.conf"
+       }
+       LanguageDefinition "{6A7E4D1C8B2F9103}" {
+        Code "en_us"
+        StringTableRuntime "{6A7E4D1C8B2F9203}Language/KDK_Medical_Translations.en_us.conf"
+       }
+       LanguageDefinition "{6A7E4D1C8B2F9104}" {
+        Code "es_es"
+        StringTableRuntime "{6A7E4D1C8B2F9204}Language/KDK_Medical_Translations.es_es.conf"
+       }
+       LanguageDefinition "{6A7E4D1C8B2F9105}" {
+        Code "fr_fr"
+        StringTableRuntime "{6A7E4D1C8B2F9205}Language/KDK_Medical_Translations.fr_fr.conf"
+       }
+       LanguageDefinition "{6A7E4D1C8B2F9106}" {
+        Code "it_it"
+        StringTableRuntime "{6A7E4D1C8B2F9206}Language/KDK_Medical_Translations.it_it.conf"
+       }
+       LanguageDefinition "{6A7E4D1C8B2F9107}" {
+        Code "ja_jp"
+        StringTableRuntime "{6A7E4D1C8B2F9207}Language/KDK_Medical_Translations.ja_jp.conf"
+       }
+       LanguageDefinition "{6A7E4D1C8B2F9108}" {
+        Code "ko_kr"
+        StringTableRuntime "{6A7E4D1C8B2F9208}Language/KDK_Medical_Translations.ko_kr.conf"
+       }
+       LanguageDefinition "{6A7E4D1C8B2F9109}" {
+        Code "pl_pl"
+        StringTableRuntime "{6A7E4D1C8B2F9209}Language/KDK_Medical_Translations.pl_pl.conf"
+       }
+       LanguageDefinition "{6A7E4D1C8B2F910A}" {
+        Code "pt_br"
+        StringTableRuntime "{6A7E4D1C8B2F920A}Language/KDK_Medical_Translations.pt_br.conf"
+       }
+       LanguageDefinition "{6A7E4D1C8B2F910B}" {
+        Code "ru_ru"
+        StringTableRuntime "{6A7E4D1C8B2F920B}Language/KDK_Medical_Translations.ru_ru.conf"
+       }
+       LanguageDefinition "{6A7E4D1C8B2F910C}" {
+        Code "uk_ua"
+        StringTableRuntime "{6A7E4D1C8B2F920C}Language/KDK_Medical_Translations.uk_ua.conf"
+       }
+       LanguageDefinition "{6A7E4D1C8B2F910D}" {
+        Code "zh_cn"
+        StringTableRuntime "{6A7E4D1C8B2F920D}Language/KDK_Medical_Translations.zh_cn.conf"
+       }
+      }
+     }
+    }
+   }
   }
-  GameProjectConfig XBOX_ONE {
+  GameProjectConfig XBOX_ONE : PC {
   }
-  GameProjectConfig XBOX_SERIES {
+  GameProjectConfig XBOX_SERIES : PC {
   }
-  GameProjectConfig PS4 {
+  GameProjectConfig PS4 : PC {
   }
-  GameProjectConfig PS5 {
+  GameProjectConfig PS5 : PC {
   }
-  GameProjectConfig HEADLESS {
+  GameProjectConfig HEADLESS : PC {
   }
  }
 }
