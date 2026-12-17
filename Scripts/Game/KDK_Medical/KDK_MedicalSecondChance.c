@@ -130,6 +130,7 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 		return true;
 	}
 
+	[Friend(ACE_Medical_SecondChanceSystem)]
 	override protected void ACE_Medical_OnSecondChanceGranted()
 	{
 		if (Replication.IsServer() && GetOwner())
