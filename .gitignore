@@ -1,0 +1,5 @@
+resourceDatabase.rdb
+thumbnails/
+*.pak
+ServerData.json
+__pycache__/
