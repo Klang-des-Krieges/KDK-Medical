@@ -1,0 +1,121 @@
+FrameWidgetClass {
+ Name "KDK_Medical_UnconsciousHudRoot"
+ {
+  OverlayWidgetClass "{6A7E4D1C8B2F9311}" {
+   Name "Panel"
+   Slot FrameWidgetSlot "{6A7E4D1C8B2F9312}" {
+    Anchor 0.5 0.78 0.5 0.78
+    PositionX -260
+    OffsetLeft -260
+    PositionY -90
+    OffsetTop -90
+    SizeX 520
+    OffsetRight -260
+    SizeY 180
+    OffsetBottom -90
+   }
+   {
+    ImageWidgetClass "{6A7E4D1C8B2F9313}" {
+     Name "Background"
+     Slot OverlayWidgetSlot "{6A7E4D1C8B2F9314}" {
+      HorizontalAlign 3
+      VerticalAlign 3
+     }
+     Color 0.04 0.04 0.05 0.78
+     Size 4 4
+    }
+    VerticalLayoutWidgetClass "{6A7E4D1C8B2F9315}" {
+     Name "Content"
+     Slot OverlayWidgetSlot "{6A7E4D1C8B2F9316}" {
+      HorizontalAlign 3
+      VerticalAlign 1
+      Padding 20 14 20 14
+     }
+     {
+      TextWidgetClass "{6A7E4D1C8B2F9317}" : "{0D7FF083FDE39877}UI/layouts/WidgetLibrary/TextWidgets/Text_Heading4.layout" {
+       Name "StateText"
+       Slot LayoutSlot "{6A7E4D1C8B2F9318}" {
+        HorizontalAlign 1
+        Padding 0 0 0 6
+        SizeMode Auto
+       }
+       Color 1 1 1 1
+       Text "#KDK-Medical_State_Unconscious"
+       "Font Size" 22
+       "Min Font Size" 22
+       "Horizontal Alignment" Center
+      }
+      TextWidgetClass "{6A7E4D1C8B2F9319}" : "{0D7FF083FDE39877}UI/layouts/WidgetLibrary/TextWidgets/Text_Heading4.layout" {
+       Name "MedicText"
+       Slot LayoutSlot "{6A7E4D1C8B2F931A}" {
+        HorizontalAlign 1
+        Padding 0 0 0 4
+        SizeMode Auto
+       }
+       Color 0.85 0.88 0.92 1
+       Text "#KDK-Medical_NoMedicNearby"
+       "Font Size" 18
+       "Min Font Size" 18
+       "Horizontal Alignment" Center
+      }
+      TextWidgetClass "{6A7E4D1C8B2F931B}" : "{0D7FF083FDE39877}UI/layouts/WidgetLibrary/TextWidgets/Text_Heading4.layout" {
+       Name "TreatmentText"
+       Slot LayoutSlot "{6A7E4D1C8B2F931C}" {
+        HorizontalAlign 1
+        Padding 0 0 0 6
+        SizeMode Auto
+       }
+       "Is Visible" 0
+       Color 0.35 0.9 0.55 1
+       Text "#KDK-Medical_BeingTreated"
+       "Font Size" 18
+       "Min Font Size" 18
+       "Horizontal Alignment" Center
+      }
+      TextWidgetClass "{6A7E4D1C8B2F931D}" : "{0D7FF083FDE39877}UI/layouts/WidgetLibrary/TextWidgets/Text_Heading4.layout" {
+       Name "GiveUpText"
+       Slot LayoutSlot "{6A7E4D1C8B2F931E}" {
+        HorizontalAlign 1
+        Padding 0 4 0 6
+        SizeMode Auto
+       }
+       Color 0.92 0.92 0.92 1
+       Text "#KDK-Medical_GiveUpHint"
+       "Font Size" 17
+       "Min Font Size" 17
+       "Horizontal Alignment" Center
+      }
+      FrameWidgetClass "{6A7E4D1C8B2F931F}" {
+       Name "GiveUpBarBg"
+       Slot LayoutSlot "{6A7E4D1C8B2F9320}" {
+        HorizontalAlign 1
+        SizeMode Auto
+       }
+       "Is Visible" 0
+       {
+        ImageWidgetClass "{6A7E4D1C8B2F9321}" {
+         Name "GiveUpBarTrack"
+         Slot FrameWidgetSlot "{6A7E4D1C8B2F9322}" {
+          SizeX 320
+          SizeY 8
+         }
+         Color 0.18 0.18 0.2 0.9
+         Size 320 8
+        }
+        ImageWidgetClass "{6A7E4D1C8B2F9323}" {
+         Name "GiveUpBarFill"
+         Slot FrameWidgetSlot "{6A7E4D1C8B2F9324}" {
+          SizeX 0
+          SizeY 8
+         }
+         Color 0.88 0.28 0.24 0.95
+         Size 320 8
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

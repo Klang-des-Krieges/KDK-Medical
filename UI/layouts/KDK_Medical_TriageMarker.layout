@@ -1,0 +1,38 @@
+FrameWidgetClass {
+ Name "KDK_Medical_TriageMarkerRoot"
+ {
+  VerticalLayoutWidgetClass "{6A7E4D1C8B2F9331}" {
+   Name "MarkerBox"
+   Slot FrameWidgetSlot "{6A7E4D1C8B2F9332}" {
+    SizeX 64
+    SizeY 48
+   }
+   {
+    TextWidgetClass "{6A7E4D1C8B2F9333}" : "{0D7FF083FDE39877}UI/layouts/WidgetLibrary/TextWidgets/Text_Heading4.layout" {
+     Name "TriageIcon"
+     Slot LayoutSlot "{6A7E4D1C8B2F9334}" {
+      HorizontalAlign 1
+      SizeMode Auto
+     }
+     Color 0.9 0.22 0.2 0.85
+     Text "+"
+     "Font Size" 22
+     "Min Font Size" 22
+     "Horizontal Alignment" Center
+    }
+    TextWidgetClass "{6A7E4D1C8B2F9335}" : "{0D7FF083FDE39877}UI/layouts/WidgetLibrary/TextWidgets/Text_Heading4.layout" {
+     Name "TriageDistance"
+     Slot LayoutSlot "{6A7E4D1C8B2F9336}" {
+      HorizontalAlign 1
+      SizeMode Auto
+     }
+     Color 0.9 0.22 0.2 0.85
+     Text "0 m"
+     "Font Size" 14
+     "Min Font Size" 14
+     "Horizontal Alignment" Center
+    }
+   }
+  }
+ }
+}

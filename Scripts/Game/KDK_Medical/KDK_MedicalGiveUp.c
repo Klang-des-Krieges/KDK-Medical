@@ -1,0 +1,349 @@
+modded class SCR_CharacterControllerComponent
+{
+	protected int m_iKDK_ServerIncapTick = -1;
+
+	override void OnLifeStateChanged(ECharacterLifeState previousLifeState, ECharacterLifeState newLifeState, bool isJIP)
+	{
+		bool wasSecondChance = false;
+		SCR_CharacterDamageManagerComponent damageManager;
+
+		if (Replication.IsServer() && previousLifeState != newLifeState)
+		{
+			SCR_ChimeraCharacter ownerChar = SCR_ChimeraCharacter.Cast(GetOwner());
+			if (ownerChar)
+				damageManager = SCR_CharacterDamageManagerComponent.Cast(ownerChar.GetDamageManager());
+
+			if (damageManager)
+				wasSecondChance = damageManager.ACE_Medical_WasSecondChanceGranted();
+		}
+
+		super.OnLifeStateChanged(previousLifeState, newLifeState, isJIP);
+
+		if (Replication.IsServer() && previousLifeState != newLifeState)
+		{
+			switch (newLifeState)
+			{
+				case ECharacterLifeState.INCAPACITATED:
+				{
+					m_iKDK_ServerIncapTick = System.GetTickCount();
+					if (damageManager)
+						damageManager.KDK_NoteIncapacitated();
+
+					KDK_MedicalServerManager.SchedulePlayerSync(GetOwner());
+					break;
+				}
+
+				case ECharacterLifeState.ALIVE:
+				{
+					m_iKDK_ServerIncapTick = -1;
+					if (previousLifeState == ECharacterLifeState.INCAPACITATED && wasSecondChance && damageManager)
+						damageManager.KDK_StartPostRevivePenalty();
+
+					KDK_MedicalServerManager.SchedulePlayerSync(GetOwner());
+					break;
+				}
+
+				case ECharacterLifeState.DEAD:
+				{
+					m_iKDK_ServerIncapTick = -1;
+					if (damageManager)
+						damageManager.KDK_ClearPostRevivePenalty();
+
+					KDK_MedicalServerManager.SchedulePlayerSync(GetOwner());
+					break;
+				}
+			}
+		}
+
+		if (KDK_IsLocalPlayerCharacter() && newLifeState != ECharacterLifeState.INCAPACITATED)
+			KDK_MedicalClientState.ClearUnconsciousState();
+	}
+
+	override int KDK_GetRespawnBlockRemainingMs()
+	{
+		int baseRemaining = super.KDK_GetRespawnBlockRemainingMs();
+		if (GetLifeState() != ECharacterLifeState.INCAPACITATED)
+			return 0;
+
+		if (!KDK_IsLocalPlayerCharacter())
+			return baseRemaining;
+
+		if (KDK_MedicalClientState.HasUnconsciousSync())
+		{
+			if (!KDK_MedicalClientState.HasFriendlyMedicNearby())
+				return 0;
+
+			int delayMs = KDK_MedicalClientState.GetCurrentLockDurationMs();
+			int remaining = delayMs - System.GetTickCount(m_iKDK_IncapacitatedTick);
+			if (remaining < 0)
+				remaining = 0;
+
+			return remaining;
+		}
+
+		if (Replication.IsServer() && !KDK_MedicalServerManager.HasFriendlyMedicNearby(GetOwner()))
+			return 0;
+
+		return baseRemaining;
+	}
+
+	int KDK_GetServerGiveUpRemainingMs()
+	{
+		if (GetLifeState() != ECharacterLifeState.INCAPACITATED)
+			return 0;
+
+		if (!KDK_MedicalServerManager.HasFriendlyMedicNearby(GetOwner()))
+			return 0;
+
+		if (m_iKDK_ServerIncapTick < 0)
+			m_iKDK_ServerIncapTick = System.GetTickCount();
+
+		bool isCritical = false;
+		SCR_ChimeraCharacter ownerChar = SCR_ChimeraCharacter.Cast(GetOwner());
+		if (ownerChar)
+		{
+			SCR_CharacterDamageManagerComponent damageManager = SCR_CharacterDamageManagerComponent.Cast(ownerChar.GetDamageManager());
+			if (damageManager)
+				isCritical = damageManager.ACE_Medical_WasSecondChanceGranted();
+		}
+
+		int delaySeconds = KDK_MedicalConfig.GetNormalGiveUpDelaySeconds();
+		if (isCritical)
+			delaySeconds = KDK_MedicalConfig.GetCriticalGiveUpDelaySeconds();
+
+		int remaining = delaySeconds * 1000 - System.GetTickCount(m_iKDK_ServerIncapTick);
+		if (remaining < 0)
+			remaining = 0;
+
+		return remaining;
+	}
+}
+
+modded class SCR_RespawnComponent
+{
+	override void RequestPlayerSuicide()
+	{
+		if (m_PlayerController)
+		{
+			SCR_ChimeraCharacter character = SCR_ChimeraCharacter.Cast(m_PlayerController.GetControlledEntity());
+			if (character)
+			{
+				CharacterControllerComponent controller = character.GetCharacterController();
+				if (controller && controller.GetLifeState() == ECharacterLifeState.INCAPACITATED)
+				{
+					SCR_PlayerController pc = SCR_PlayerController.Cast(m_PlayerController);
+					if (pc)
+					{
+						pc.KDK_RequestGiveUp();
+						return;
+					}
+				}
+			}
+		}
+
+		super.RequestPlayerSuicide();
+	}
+}
+
+modded class SCR_PlayerController : PlayerController
+{
+	protected bool m_bKDK_MedicalConfigSent;
+
+	override protected void OnInit(IEntity owner)
+	{
+		super.OnInit(owner);
+
+		if (!GetGame().InPlayMode())
+			return;
+
+		if (Replication.IsServer())
+			GetGame().GetCallqueue().CallLater(KDK_SyncClientConfig, 500, false);
+	}
+
+	override void OnControlledEntityChanged(IEntity from, IEntity to)
+	{
+		super.OnControlledEntityChanged(from, to);
+
+		if (Replication.IsServer() && to)
+		{
+			if (!m_bKDK_MedicalConfigSent)
+				KDK_SyncClientConfig();
+
+			KDK_SendPostRevivePenalty(false, 0);
+		}
+
+		if (GetGame().GetPlayerController() == this)
+		{
+			KDK_MedicalClientState.ClearUnconsciousState();
+			KDK_MedicalClientState.SetPostRevivePenalty(false, 0);
+			KDK_ApplyPainEffectTypeToHud();
+		}
+	}
+
+	void KDK_SyncClientConfig()
+	{
+		if (!Replication.IsServer())
+			return;
+
+		m_bKDK_MedicalConfigSent = true;
+		KDK_MedicalConfigData cfg = KDK_MedicalConfig.Get();
+		KDK_SendClientConfig(
+			cfg.criticalGiveUpDelaySeconds,
+			cfg.normalGiveUpDelaySeconds,
+			cfg.giveUpHoldSeconds,
+			cfg.medicCheckRadiusMeters,
+			cfg.medicTreatmentSpeedMultiplier,
+			cfg.ResolvePainEffectType(),
+			cfg.postReviveStaminaDrainMultiplier,
+			cfg.postReviveInitialStaminaCap
+		);
+	}
+
+	void KDK_RequestGiveUp()
+	{
+		if (Replication.IsServer())
+			RpcAsk_KDK_RequestGiveUp();
+		else
+			Rpc(RpcAsk_KDK_RequestGiveUp);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	protected void RpcAsk_KDK_RequestGiveUp()
+	{
+		if (!Replication.IsServer())
+			return;
+
+		SCR_ChimeraCharacter character = SCR_ChimeraCharacter.Cast(GetControlledEntity());
+		if (!character)
+			return;
+
+		SCR_CharacterControllerComponent controller = SCR_CharacterControllerComponent.Cast(character.GetCharacterController());
+		if (!controller || controller.GetLifeState() != ECharacterLifeState.INCAPACITATED)
+			return;
+
+		if (controller.KDK_GetServerGiveUpRemainingMs() > 0)
+			return;
+
+		SCR_CharacterDamageManagerComponent damageManager = SCR_CharacterDamageManagerComponent.Cast(character.GetDamageManager());
+		if (!damageManager)
+			return;
+
+		KDK_MedicalConfig.Log(string.Format("Spieler %1 gibt auf (kritisch=%2)", GetPlayerId(), damageManager.ACE_Medical_WasSecondChanceGranted()));
+		KDK_MedicalHelper.KillWithOriginalInstigator(damageManager);
+	}
+
+	void KDK_SendClientConfig(int criticalDelay, int normalDelay, float holdSeconds, float medicRadius, float medicSpeed, int painEffectType, float staminaMult, float staminaCap)
+	{
+		if (!Replication.IsServer())
+			return;
+
+		if (GetGame().GetPlayerController() == this)
+			RpcDo_KDK_MedicalSyncClientConfig(criticalDelay, normalDelay, holdSeconds, medicRadius, medicSpeed, painEffectType, staminaMult, staminaCap);
+		else
+			Rpc(RpcDo_KDK_MedicalSyncClientConfig, criticalDelay, normalDelay, holdSeconds, medicRadius, medicSpeed, painEffectType, staminaMult, staminaCap);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void RpcDo_KDK_MedicalSyncClientConfig(int criticalDelay, int normalDelay, float holdSeconds, float medicRadius, float medicSpeed, int painEffectType, float staminaMult, float staminaCap)
+	{
+		KDK_MedicalConfig.ApplyClientSync(criticalDelay, normalDelay, holdSeconds, medicRadius, medicSpeed, painEffectType, staminaMult, staminaCap);
+		KDK_ApplyPainEffectTypeToHud();
+	}
+
+	void KDK_SendUnconsciousState(bool isCritical, int nearestMedicDistMeters, bool isBeingTreated, int lockRemainingMs)
+	{
+		if (!Replication.IsServer())
+			return;
+
+		if (GetGame().GetPlayerController() == this)
+			RpcDo_KDK_MedicalUnconsciousState(isCritical, nearestMedicDistMeters, isBeingTreated, lockRemainingMs);
+		else
+			Rpc(RpcDo_KDK_MedicalUnconsciousState, isCritical, nearestMedicDistMeters, isBeingTreated, lockRemainingMs);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void RpcDo_KDK_MedicalUnconsciousState(bool isCritical, int nearestMedicDistMeters, bool isBeingTreated, int lockRemainingMs)
+	{
+		KDK_MedicalClientState.SetUnconsciousState(isCritical, nearestMedicDistMeters, isBeingTreated, lockRemainingMs);
+	}
+
+	void KDK_SendPostRevivePenalty(bool active, int remainingMs)
+	{
+		if (!Replication.IsServer())
+			return;
+
+		if (GetGame().GetPlayerController() == this)
+			RpcDo_KDK_MedicalPostRevivePenalty(active, remainingMs);
+		else
+			Rpc(RpcDo_KDK_MedicalPostRevivePenalty, active, remainingMs);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void RpcDo_KDK_MedicalPostRevivePenalty(bool active, int remainingMs)
+	{
+		KDK_MedicalClientState.SetPostRevivePenalty(active, remainingMs);
+		KDK_ApplyPainEffectTypeToHud();
+
+		if (active)
+		{
+			IEntity controlled = GetControlledEntity();
+			if (controlled)
+			{
+				SCR_CharacterStaminaComponent stamina = SCR_CharacterStaminaComponent.Cast(controlled.FindComponent(SCR_CharacterStaminaComponent));
+				if (stamina)
+					stamina.KDK_ApplyInitialPostReviveExhaustion();
+			}
+		}
+	}
+
+	void KDK_SendTriageMarkers(bool isMedic, notnull array<float> flatCoords, notnull array<int> bleedingStates)
+	{
+		if (!Replication.IsServer())
+			return;
+
+		if (GetGame().GetPlayerController() == this)
+			RpcDo_KDK_MedicalTriageMarkers(isMedic, flatCoords, bleedingStates);
+		else
+			Rpc(RpcDo_KDK_MedicalTriageMarkers, isMedic, flatCoords, bleedingStates);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void RpcDo_KDK_MedicalTriageMarkers(bool isMedic, notnull array<float> flatCoords, notnull array<int> bleedingStates)
+	{
+		KDK_MedicalClientState.SetTriageMarkers(isMedic, flatCoords, bleedingStates);
+	}
+
+	protected void KDK_ApplyPainEffectTypeToHud()
+	{
+		SCR_HUDManagerComponent hudManager = SCR_HUDManagerComponent.Cast(FindComponent(SCR_HUDManagerComponent));
+		if (!hudManager)
+			return;
+
+		array<BaseInfoDisplay> displays = {};
+		hudManager.GetInfoDisplays(displays);
+
+		SCR_ScreenEffectsManager effectsManager;
+		foreach (BaseInfoDisplay display : displays)
+		{
+			effectsManager = SCR_ScreenEffectsManager.Cast(display);
+			if (effectsManager)
+				break;
+		}
+
+		if (!effectsManager)
+			return;
+
+		array<BaseInfoDisplay> effects = {};
+		effectsManager.GetInfoDisplays(effects);
+		foreach (BaseInfoDisplay effect : effects)
+		{
+			ACE_Medical_PainScreenEffect painEffect = ACE_Medical_PainScreenEffect.Cast(effect);
+			if (!painEffect)
+				continue;
+
+			painEffect.SetPainEffectType(KDK_MedicalConfig.GetPainEffectType());
+			painEffect.KDK_RefreshPainEffect();
+			break;
+		}
+	}
+}

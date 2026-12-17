@@ -1,0 +1,29 @@
+# KDK-Medical
+
+## Verletzungen und Zweite Chance
+
+- Nicht tödliche Treffer, Blutverlust und normale Ohnmacht verhalten sich wie im Basisspiel.
+- Tödliche Treffer an Brust oder Bauch versetzen Spieler einmalig pro Vorfall in einen kritischen Zustand statt in den sofortigen Tod. Kopftreffer und tödliche Stürze töten direkt.
+- Nach einer Wiederbelebung kann jeder weitere tödliche Treffer erneut eine Zweite Chance auslösen.
+- Schwere Explosionen, schwere Kaliber ab der Schadensschwelle, Feuertod und tödliche Fahrzeugkollisionen umgehen die Zweite Chance und töten sofort.
+- KI-Soldaten sterben ohne Zweite Chance wie im Basisspiel.
+- Morphin heilt Gliedmaßen und Torso wie im Basisspiel und lindert zusätzlich Schmerzen.
+- Tourniquets stoppen Blutungen nahezu vollständig.
+- Ein visueller Schmerzeffekt tritt nur nach dem Erwachen aus einem kritischen Zustand auf.
+- Spieler können im kritischen Zustand verbluten und sterben nach fünf Minuten ohne Behandlung automatisch.
+
+## Sanitäter und Wiederbelebung
+
+- Als Sanitäter gilt jeder Spieler, der ein MedicalKit bei sich trägt. Die Gruppenrolle spielt keine Rolle.
+- Das MedicalKit enthält achtmal Morphin, achtmal Epinephrin, acht Verbände sowie drei Kochsalzlösungen und heilt überall bis 100 Prozent.
+- Epinephrin steht nicht allgemein im Arsenal zum Kauf und kann nur von Sanitätern verabreicht werden.
+- Sanitäter wenden Verbände, Tourniquets, Kochsalzlösung, Epinephrin und das MedicalKit mit anderthalbfacher Geschwindigkeit an.
+- Sanitäter sehen im Umkreis von 150 Metern dezente 3D-Markierungen für kritisch verletzte Verbündete, farblich getrennt nach blutend und stabilisiert.
+- Nach einer Wiederbelebung aus dem kritischen Zustand bestehen für 60 Sekunden Schmerzen und ein Ausdauermalus. Eine Folgebehandlung durch einen Sanitäter mit Morphin und dem MedicalKit hebt den Malus vorzeitig auf.
+- Bewusstlose Spieler lassen sich in eine Seiten- oder Rückenlage umlagern. Das medizinische Radialmenü steht über Strg + H bereit. Medizinischer Müll bleibt nach Behandlungen nicht liegen.
+
+## Aufgeben und Übersicht
+
+- Bei Bewusstlosigkeit zeigt eine Anzeige den Zustand, die Entfernung zum nächsten Sanitäter, eine laufende Behandlung und die Restzeit bis zum Aufgeben.
+- Ist kein verbündeter Sanitäter innerhalb von 150 Metern, ist das Aufgeben sofort freigeschaltet. Sonst beträgt die Sperre 15 Sekunden im kritischen Zustand und 30 Sekunden bei normaler Ohnmacht.
+- Nach Ablauf der Sperre beendet das dreisekündige Halten der Feuertaste oder der Respawn im Pausemenü die Ohnmacht. Der Abschuss zählt weiterhin für den ursprünglichen Angreifer.
