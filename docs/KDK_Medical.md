@@ -1,8 +1,8 @@
 # KDK-Medical
 
-`KDK-Medical` passt **ACE Medical Core Dev** (`6586079789278413`) so an, dass sich normale Gefechte bis zur tödlichen Verwundung wie im Basisspiel anfühlen, tödliche Treffer (außer Kopfschüssen, Stürzen und Overkill) jedoch einen kritischen Zustand erzeugen, für den ein Sanitäter nötig ist.
+`KDK-Medical` passt **ACE Medical Core Dev** (`6586079789278413`) und **ACE Medical Circulation Dev** (`65AD7D4F994EA327`) so an, dass sich normale Gefechte bis zur tödlichen Verwundung wie im Basisspiel anfühlen, tödliche Treffer (außer Kopfschüssen, Stürzen und Overkill) jedoch einen kritischen Zustand erzeugen, für den ein Sanitäter nötig ist.
 
-**Abhängigkeiten:** Arma Reforger, `ACE Core Dev` (`65AD7D0D9941A380`), `ACE Medical Core Dev` (`6586079789278413`), `KDK-Core` (`6A70C684F641059A`), `WCS_LoadoutEditor` (`61D57616CAFBB23D`). `ACE Medical Hitzones Dev` wird nicht verwendet; `KDK-Core` bleibt frei von ACE-Abhängigkeiten.
+**Abhängigkeiten:** Arma Reforger, `ACE Core Dev` (`65AD7D0D9941A380`), `ACE Medical Core Dev` (`6586079789278413`), `ACE Medical Circulation Dev` (`65AD7D4F994EA327`), `KDK-Core` (`6A70C684F641059A`), `WCS_LoadoutEditor` (`61D57616CAFBB23D`). `ACE Medical Hitzones Dev` wird nicht verwendet; `KDK-Core` bleibt frei von ACE-Abhängigkeiten.
 
 ## Konfiguration (`$profile:KDK_Medical.json`)
 

@@ -16,6 +16,8 @@
 
 - Als Sanitäter gilt jeder Spieler, der ein MedicalKit bei sich trägt. Die Gruppenrolle spielt keine Rolle.
 - Das MedicalKit enthält achtmal Morphin, achtmal Epinephrin, acht Verbände sowie drei Kochsalzlösungen und heilt überall bis 100 Prozent.
+- Bei einer Zweiten Chance kommt es zum Herzstillstand. Vor der Wiederbelebung mit Epinephrin muss der Kreislauf durch Herz-Lungen-Wiederbelebung wiederhergestellt werden.
+- Puls und Blutdruck können am Patienten überprüft werden.
 - Epinephrin steht nicht allgemein im Arsenal zum Kauf und kann nur von Sanitätern verabreicht werden.
 - Sanitäter wenden Verbände, Tourniquets, Kochsalzlösung, Epinephrin und das MedicalKit mit anderthalbfacher Geschwindigkeit an.
 - Sanitäter sehen im Umkreis von 150 Metern dezente 3D-Markierungen für kritisch verletzte Verbündete, farblich getrennt nach blutend und stabilisiert.

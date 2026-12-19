@@ -261,6 +261,9 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 
 	bool KDK_IsBeingTreated()
 	{
+		if (m_ACE_Medical_Vitals && m_ACE_Medical_Vitals.IsCPRPerformed())
+			return true;
+
 		if (m_aBeingHealedGroup && !m_aBeingHealedGroup.IsEmpty())
 			return true;
 

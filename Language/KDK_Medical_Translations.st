@@ -1,6 +1,14 @@
 StringTable {
  ItemClassName "CustomStringTableItem"
  Items {
+  CustomStringTableItem "{6A7E4D1C8B2F95F0}" {
+   Id "KDK-Medical_FailReason_CprRequired"
+   Target_en_us "CPR required"
+   Target_de_de "Herz-Lungen-Wiederbelebung erforderlich"
+   Modified 1797600000
+   Author "KDK"
+   LastChanged "KDK"
+  }
   CustomStringTableItem "{6A7E4D1C8B2F9501}" {
    Id "KDK-Medical_FailReason_MedicOnly"
    Target_en_us "Medic equipment (MedicalKit) required"

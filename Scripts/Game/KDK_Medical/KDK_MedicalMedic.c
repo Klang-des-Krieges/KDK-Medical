@@ -1,6 +1,7 @@
 modded enum SCR_EConsumableFailReason
 {
-	KDK_MEDICAL_MEDIC_ONLY
+	KDK_MEDICAL_MEDIC_ONLY,
+	KDK_MEDICAL_CPR_REQUIRED
 }
 
 modded class ACE_Medical_ConsumableEpinephrine : SCR_ConsumableEffectHealthItems
@@ -14,6 +15,13 @@ modded class ACE_Medical_ConsumableEpinephrine : SCR_ConsumableEffectHealthItems
 		}
 
 		return super.CanApplyEffect(target, user, failReason);
+	}
+
+	override void ApplyEffect(notnull IEntity target, notnull IEntity user, IEntity item, ItemUseParameters animParams)
+	{
+		SCR_EConsumableFailReason reason;
+		if (CanApplyEffect(target, user, reason))
+			super.ApplyEffect(target, user, item, animParams);
 	}
 }
 
@@ -32,6 +40,12 @@ modded class ACE_Medical_EpinephrineUserAction : SCR_MorphineUserAction
 		int reason;
 		if (!consumableComponent.GetConsumableEffect().CanApplyEffect(GetOwner(), userCharacter, reason))
 		{
+			if (reason == SCR_EConsumableFailReason.KDK_MEDICAL_CPR_REQUIRED)
+			{
+				SetCannotPerformReason("#KDK-Medical_FailReason_CprRequired");
+				return false;
+			}
+
 			if (reason == SCR_EConsumableFailReason.KDK_MEDICAL_MEDIC_ONLY)
 			{
 				SetCannotPerformReason("#KDK-Medical_FailReason_MedicOnly");
