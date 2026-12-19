@@ -50,7 +50,7 @@ Wichtige Standardwerte:
 
 ## Sanitäter-Rolle, Triage und Nachwirkung
 
-- **Sanitäter-Prüfung** (`KDK_MedicalHelper.c`): Ein Charakter ist Sanitäter, wenn er mindestens ein Item mit `ACE_Medical_MedicalKitInventoryStorageComponent` im Inventar oder in der Hand trägt. `SCR_EGroupRole.MEDIC` wird ignoriert.
+- **Sanitäter-Prüfung** (`KDK_MedicalHelper.c`): Als Sanitäter gilt, wer ein MedicalKit im Inventar oder in der Hand trägt. Neben Gegenständen mit `ACE_Medical_MedicalKitInventoryStorageComponent` zählen auch die beiden Standard-MedicalKits der USA und der UdSSR, falls die ACE-Komponente fehlt. `SCR_EGroupRole.MEDIC` wird ignoriert.
 - Alle Spieler können die Medikamente im Arsenal beziehen und anwenden. Bei Herzstillstand ist vor der Epinephringabe eine Reanimation nötig.
 - **Behandlungsgeschwindigkeit**: Sanitäter behandeln mit Faktor `1.5` bei Verbänden, Tourniquets, Kochsalzlösung, Epinephrin und `SCR_HealSupportStationAction`.
 - **Triage-Marker** (`KDK_MedicalHud.c`): Lebende Sanitäter sehen bis zu 12 kritisch verletzte Verbündete innerhalb von 150 m als dezente 3D-Markierung (rot = blutend, gelb = stabilisiert). Es gibt keine Kartenmarker und keine XP-/Leaderboard-Belohnungen.
@@ -68,5 +68,5 @@ Wichtige Standardwerte:
 
 ## Kompatibilität
 
-- **WCS_LoadoutEditor / JXPLoadoutEditor / KDK-Arsenal**: `WCS_LoadoutEditor` überschreibt auf `MedicalKit_01_base.et` die Komponente `{5E4E8A7876A50FDC}` mit `SCR_UniversalInventoryStorageComponent` (`m_Size SLOT_1x1`). Da `KDK-Medical` von beiden Mods abhängt, lädt es danach und stellt `ACE_Medical_MedicalKitInventoryStorageComponent` auf `{5E4E8A7876A50FDC}` samt `m_Size SLOT_1x1` und den ACE-`MultiSlots` wieder her (so bleibt das MedicalKit auch für `MedicalKit_01_USSR.et` vollständig erhalten). Die Sanitäter-Loadouts in KDK-Arsenal enthalten jeweils das passende MedicalKit.
+- **WCS_LoadoutEditor / JXPLoadoutEditor / KDK-Arsenal**: `WCS_LoadoutEditor` überschreibt auf `MedicalKit_01_base.et` die Komponente `{5E4E8A7876A50FDC}` mit `SCR_UniversalInventoryStorageComponent` (`m_Size SLOT_1x1`). KDK-Medical setzt für dieselbe Komponente den ACE-Lagertyp mit Größe `SLOT_1x1`. Die Sanitäter-Loadouts in KDK-Arsenal enthalten jeweils das passende MedicalKit.
 - **Arsenal**: Beim Start ergänzt KDK-Medical die PPX-Gegenstandskataloge der USA und der UdSSR um fehlende Einträge aus der ACE-Medikamentenliste. Das Skript erkennt diese Kataloge an der Teilliste `Others - NonArsenalCosts`. Epinephrin, Riechsalz, Metoprolol, Naloxon und Phenylephrin kosten jeweils drei Vorräte.

@@ -93,7 +93,16 @@ sealed class KDK_MedicalHelper
 		if (!item)
 			return false;
 
-		return item.FindComponent(ACE_Medical_MedicalKitInventoryStorageComponent) != null;
+		if (item.FindComponent(ACE_Medical_MedicalKitInventoryStorageComponent))
+			return true;
+
+		EntityPrefabData data = item.GetPrefabData();
+		if (!data)
+			return false;
+
+		ResourceName prefab = data.GetPrefabName();
+		return prefab == "{AE578EEA4244D41F}Prefabs/Items/Equipment/Kits/MedicalKit_01/MedicalKit_01_US.et"
+			|| prefab == "{21EF98BFC1EB3793}Prefabs/Items/Equipment/Kits/MedicalKit_01/MedicalKit_01_USSR.et";
 	}
 
 	static bool IsMedicSpeedConsumable(SCR_EConsumableType consumableType)
