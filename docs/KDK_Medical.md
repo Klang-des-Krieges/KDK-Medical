@@ -63,7 +63,7 @@ Wichtige Standardwerte:
   - Mit Sanitäter oder geeignetem Helfer im Radius beträgt die Sperre `15 s` im kritischen Zustand und `30 s` bei normaler Ohnmacht.
 - `SCR_RespawnComponent::RequestPlayerSuicide()` leitet bei `INCAPACITATED` auf den Server-RPC `KDK_RequestGiveUp` auf `SCR_PlayerController` um statt `ForceDeath()` aufzurufen.
 - Das Bewusstlos-HUD (`KDK_Medical_UnconsciousHud.layout`) zeigt den Zustand, den Abstand zum nächsten verbündeten Sanitäter (ersatzweise zum nächsten geeigneten Helfer), den Hinweis „Wird behandelt …“ und nach Ablauf der Sperre den Haltehinweis für die Feuertaste (`CharacterFire`, 3 s). Der farbige obere Rand unterscheidet kritische Verletzungen (rot) von normaler Ohnmacht (orange). Der native Fortschrittsbalken erscheint beim Halten der Feuertaste und bleibt auf 0–100 % begrenzt.
-- Als geeignete Vorräte zählen Riechsalz bei stabilem Kreislauf, anwendbare Kochsalzlösung bei Blutverlust der Klasse III oder IV, Verbände bei Blutungen und Tourniquets bei einer dafür geeigneten Extremitätenblutung. Bereits angelegte Tourniquets und laufende Infusionen zählen nicht.
+- Bei Blutverlust der Klasse III oder IV zählen Helfer ohne MedicalKit nur mit anwendbarer Kochsalzlösung. Das gilt auch bei stabilem Kreislauf oder gleichzeitiger Blutung. Bei geringerem Blutverlust zählen Riechsalz bei stabilem Kreislauf, Verbände bei Blutungen und Tourniquets bei einer dafür geeigneten Extremitätenblutung. Bereits angelegte Tourniquets und laufende Infusionen zählen nicht.
 - Lokalisierung: Deutsch (`de_de`) und Englisch (`en_us` / Fallback) in `Language/KDK_Medical_Translations.st`.
 
 ## Kompatibilität

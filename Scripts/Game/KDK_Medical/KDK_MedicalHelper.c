@@ -50,39 +50,42 @@ sealed class KDK_MedicalHelper
 
 	static bool CanHelpPatient(IEntity helper, IEntity patient, array<SCR_ConsumableEffectBase> supplies)
 	{
+		SCR_CharacterDamageManagerComponent manager = SCR_CharacterDamageManagerComponent.Cast(patient.FindComponent(SCR_CharacterDamageManagerComponent));
+		if (!manager || !manager.GetBloodHitZone())
+			return false;
+
+		bool severeBloodLoss = manager.GetBloodHitZone().GetDamageState() >= ACE_Medical_EBloodState.CLASS_3_HEMORRHAGE;
+		SCR_EConsumableFailReason reason;
 		foreach (SCR_ConsumableEffectBase effect : supplies)
 		{
-			if (effect && IsUsefulSupply(effect, helper, patient))
-				return true;
+			if (!effect)
+				continue;
+
+			if (severeBloodLoss)
+			{
+				if (effect.m_eConsumableType == SCR_EConsumableType.SALINE && effect.CanApplyEffect(patient, helper, reason))
+					return true;
+
+				continue;
+			}
+
+			switch (effect.m_eConsumableType)
+			{
+				case SCR_EConsumableType.ACE_MEDICAL_AMMONIUM_CARBONATE:
+					ACE_Medical_VitalsComponent vitals = ACE_Medical_VitalsComponent.Cast(patient.FindComponent(ACE_Medical_VitalsComponent));
+					if (vitals && vitals.GetVitalStateID() == ACE_Medical_EVitalStateID.STABLE)
+						return true;
+					break;
+
+				case SCR_EConsumableType.BANDAGE:
+				case SCR_EConsumableType.TOURNIQUET:
+					if (effect.CanApplyEffect(patient, helper, reason))
+						return true;
+					break;
+			}
 		}
 
 		return false;
-	}
-
-	protected static bool IsUsefulSupply(SCR_ConsumableEffectBase effect, IEntity helper, IEntity patient)
-	{
-		SCR_EConsumableFailReason reason;
-		switch (effect.m_eConsumableType)
-		{
-			case SCR_EConsumableType.ACE_MEDICAL_AMMONIUM_CARBONATE:
-				ACE_Medical_VitalsComponent vitals = ACE_Medical_VitalsComponent.Cast(patient.FindComponent(ACE_Medical_VitalsComponent));
-				return vitals && vitals.GetVitalStateID() == ACE_Medical_EVitalStateID.STABLE;
-
-			case SCR_EConsumableType.SALINE:
-				SCR_CharacterDamageManagerComponent manager = SCR_CharacterDamageManagerComponent.Cast(patient.FindComponent(SCR_CharacterDamageManagerComponent));
-				if (!manager || !manager.GetBloodHitZone() || manager.GetBloodHitZone().GetDamageState() < ACE_Medical_EBloodState.CLASS_3_HEMORRHAGE)
-					return false;
-				break;
-
-			case SCR_EConsumableType.BANDAGE:
-			case SCR_EConsumableType.TOURNIQUET:
-				break;
-
-			default:
-				return false;
-		}
-
-		return effect.CanApplyEffect(patient, helper, reason);
 	}
 
 	static bool IsMedicalKitItem(IEntity item)
