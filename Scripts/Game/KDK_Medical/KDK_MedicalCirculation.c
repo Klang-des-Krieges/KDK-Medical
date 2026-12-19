@@ -15,6 +15,9 @@ modded class ACE_Medical_VitalStateThresholdTransition
 	override bool ShouldBePerformed(ACE_Medical_CharacterContext context, float timeSlice)
 	{
 		bool crossedThreshold = super.ShouldBePerformed(context, timeSlice);
+		if (ACE_Medical_VitalStateInverseThresholdTransition.Cast(this))
+			return crossedThreshold;
+
 		return crossedThreshold && context.m_pDamageManager.ACE_Medical_WasSecondChanceGranted() && !context.m_pVitals.WasRevived();
 	}
 }
