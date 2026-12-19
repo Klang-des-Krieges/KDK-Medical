@@ -1,31 +1,88 @@
 sealed class KDK_MedicalHelper
 {
-	static bool IsMedic(IEntity entity)
+	static bool IsMedic(IEntity entity, array<SCR_ConsumableEffectBase> supplies = null)
 	{
 		ChimeraCharacter character = ChimeraCharacter.Cast(entity);
 		if (!character)
 			return false;
 
+		array<IEntity> items = {};
+		InventoryStorageManagerComponent storage = InventoryStorageManagerComponent.Cast(character.FindComponent(InventoryStorageManagerComponent));
+		if (storage)
+			storage.GetItems(items);
+
 		CharacterControllerComponent controller = character.GetCharacterController();
 		if (controller)
 		{
-			if (IsMedicalKitItem(controller.GetAttachedGadgetAtLeftHandSlot()))
-				return true;
-
-			if (IsMedicalKitItem(controller.GetRightHandItem()))
-				return true;
+			items.Insert(controller.GetAttachedGadgetAtLeftHandSlot());
+			items.Insert(controller.GetRightHandItem());
 		}
 
-		InventoryStorageManagerComponent storageManager = InventoryStorageManagerComponent.Cast(character.FindComponent(InventoryStorageManagerComponent));
-		if (!storageManager)
-			return false;
-
-		array<IEntity> items = {};
-		storageManager.GetItems(items);
 		foreach (IEntity item : items)
 		{
 			if (IsMedicalKitItem(item))
 				return true;
+
+			if (!item || !supplies)
+				continue;
+
+			SCR_ConsumableItemComponent consumable = SCR_ConsumableItemComponent.Cast(item.FindComponent(SCR_ConsumableItemComponent));
+			if (!consumable)
+				continue;
+
+			SCR_ConsumableEffectBase effect = consumable.GetConsumableEffect();
+			if (!effect || supplies.Contains(effect))
+				continue;
+
+			InventoryItemComponent inventoryItem = InventoryItemComponent.Cast(item.FindComponent(InventoryItemComponent));
+			if (inventoryItem && inventoryItem.GetParentSlot())
+			{
+				BaseInventoryStorageComponent parentStorage = inventoryItem.GetParentSlot().GetStorage();
+				if (SCR_SalineStorageComponent.Cast(parentStorage) || SCR_TourniquetStorageComponent.Cast(parentStorage))
+					continue;
+			}
+
+			supplies.Insert(effect);
+		}
+
+		return false;
+	}
+
+	static bool CanHelpPatient(IEntity helper, IEntity patient, array<SCR_ConsumableEffectBase> supplies)
+	{
+		SCR_CharacterDamageManagerComponent manager = SCR_CharacterDamageManagerComponent.Cast(patient.FindComponent(SCR_CharacterDamageManagerComponent));
+		if (!manager || !manager.GetBloodHitZone())
+			return false;
+
+		bool severeBloodLoss = manager.GetBloodHitZone().GetDamageState() >= ACE_Medical_EBloodState.CLASS_3_HEMORRHAGE;
+		SCR_EConsumableFailReason reason;
+		foreach (SCR_ConsumableEffectBase effect : supplies)
+		{
+			if (!effect)
+				continue;
+
+			if (severeBloodLoss)
+			{
+				if (effect.m_eConsumableType == SCR_EConsumableType.SALINE && effect.CanApplyEffect(patient, helper, reason))
+					return true;
+
+				continue;
+			}
+
+			switch (effect.m_eConsumableType)
+			{
+				case SCR_EConsumableType.ACE_MEDICAL_AMMONIUM_CARBONATE:
+					ACE_Medical_VitalsComponent vitals = ACE_Medical_VitalsComponent.Cast(patient.FindComponent(ACE_Medical_VitalsComponent));
+					if (vitals && vitals.GetVitalStateID() == ACE_Medical_EVitalStateID.STABLE)
+						return true;
+					break;
+
+				case SCR_EConsumableType.BANDAGE:
+				case SCR_EConsumableType.TOURNIQUET:
+					if (effect.CanApplyEffect(patient, helper, reason))
+						return true;
+					break;
+			}
 		}
 
 		return false;
@@ -39,7 +96,13 @@ sealed class KDK_MedicalHelper
 		if (item.FindComponent(ACE_Medical_MedicalKitInventoryStorageComponent))
 			return true;
 
-		return item.FindComponent(SCR_HealSupportStationComponent) != null && item.FindComponent(InventoryItemComponent) != null;
+		EntityPrefabData data = item.GetPrefabData();
+		if (!data)
+			return false;
+
+		ResourceName prefab = data.GetPrefabName();
+		return prefab == "{AE578EEA4244D41F}Prefabs/Items/Equipment/Kits/MedicalKit_01/MedicalKit_01_US.et"
+			|| prefab == "{21EF98BFC1EB3793}Prefabs/Items/Equipment/Kits/MedicalKit_01/MedicalKit_01_USSR.et";
 	}
 
 	static bool IsMedicSpeedConsumable(SCR_EConsumableType consumableType)

@@ -70,7 +70,7 @@ modded class SCR_CharacterControllerComponent
 
 		if (KDK_MedicalClientState.HasUnconsciousSync())
 		{
-			if (!KDK_MedicalClientState.HasFriendlyMedicNearby())
+			if (!KDK_MedicalClientState.HasFriendlyResponderNearby())
 				return 0;
 
 			int delayMs = KDK_MedicalClientState.GetCurrentLockDurationMs();
@@ -81,18 +81,18 @@ modded class SCR_CharacterControllerComponent
 			return remaining;
 		}
 
-		if (Replication.IsServer() && !KDK_MedicalServerManager.HasFriendlyMedicNearby(GetOwner()))
+		if (Replication.IsServer() && !KDK_MedicalServerManager.HasFriendlyResponderNearby(GetOwner()))
 			return 0;
 
 		return baseRemaining;
 	}
 
-	int KDK_GetServerGiveUpRemainingMs()
+	int KDK_GetServerGiveUpRemainingMs(bool responderConfirmed = false)
 	{
 		if (GetLifeState() != ECharacterLifeState.INCAPACITATED)
 			return 0;
 
-		if (!KDK_MedicalServerManager.HasFriendlyMedicNearby(GetOwner()))
+		if (!responderConfirmed && !KDK_MedicalServerManager.HasFriendlyResponderNearby(GetOwner()))
 			return 0;
 
 		if (m_iKDK_ServerIncapTick < 0)
@@ -250,21 +250,21 @@ modded class SCR_PlayerController : PlayerController
 		KDK_ApplyPainEffectTypeToHud();
 	}
 
-	void KDK_SendUnconsciousState(bool isCritical, int nearestMedicDistMeters, bool isBeingTreated, int lockRemainingMs)
+	void KDK_SendUnconsciousState(bool isCritical, int nearestResponderDistMeters, bool responderIsMedic, bool isBeingTreated, int lockRemainingMs)
 	{
 		if (!Replication.IsServer())
 			return;
 
 		if (GetGame().GetPlayerController() == this)
-			RpcDo_KDK_MedicalUnconsciousState(isCritical, nearestMedicDistMeters, isBeingTreated, lockRemainingMs);
+			RpcDo_KDK_MedicalUnconsciousState(isCritical, nearestResponderDistMeters, responderIsMedic, isBeingTreated, lockRemainingMs);
 		else
-			Rpc(RpcDo_KDK_MedicalUnconsciousState, isCritical, nearestMedicDistMeters, isBeingTreated, lockRemainingMs);
+			Rpc(RpcDo_KDK_MedicalUnconsciousState, isCritical, nearestResponderDistMeters, responderIsMedic, isBeingTreated, lockRemainingMs);
 	}
 
 	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
-	protected void RpcDo_KDK_MedicalUnconsciousState(bool isCritical, int nearestMedicDistMeters, bool isBeingTreated, int lockRemainingMs)
+	protected void RpcDo_KDK_MedicalUnconsciousState(bool isCritical, int nearestResponderDistMeters, bool responderIsMedic, bool isBeingTreated, int lockRemainingMs)
 	{
-		KDK_MedicalClientState.SetUnconsciousState(isCritical, nearestMedicDistMeters, isBeingTreated, lockRemainingMs);
+		KDK_MedicalClientState.SetUnconsciousState(isCritical, nearestResponderDistMeters, responderIsMedic, isBeingTreated, lockRemainingMs);
 	}
 
 	void KDK_SendPostRevivePenalty(bool active, int remainingMs)

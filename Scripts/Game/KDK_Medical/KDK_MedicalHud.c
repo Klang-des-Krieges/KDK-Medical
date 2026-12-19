@@ -208,8 +208,10 @@ sealed class KDK_MedicalHud
 
 		if (s_wMedicText)
 		{
-			int dist = KDK_MedicalClientState.GetNearestMedicDistanceMeters();
-			if (dist >= 0)
+			int dist = KDK_MedicalClientState.GetNearestResponderDistanceMeters();
+			if (dist >= 0 && !KDK_MedicalClientState.IsResponderMedic())
+				s_wMedicText.SetText(WidgetManager.Translate("#KDK-Medical_HelperDistance", dist.ToString()));
+			else if (dist >= 0)
 				s_wMedicText.SetText(WidgetManager.Translate("#KDK-Medical_MedicDistance", dist.ToString()));
 			else
 				s_wMedicText.SetText(WidgetManager.Translate("#KDK-Medical_NoMedicNearby"));

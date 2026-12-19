@@ -8,7 +8,8 @@ sealed class KDK_MedicalClientState
 {
 	protected static bool s_bHasUnconsciousSync;
 	protected static bool s_bIsCritical;
-	protected static int s_iNearestMedicDistMeters = -1;
+	protected static int s_iNearestResponderDistMeters = -1;
+	protected static bool s_bResponderIsMedic;
 	protected static bool s_bIsBeingTreated;
 	protected static int s_iServerRemainingMs;
 	protected static int s_iUnconsciousSyncTick;
@@ -19,11 +20,12 @@ sealed class KDK_MedicalClientState
 	protected static bool s_bIsLocalMedic;
 	protected static ref array<ref KDK_MedicalTriageEntry> s_aTriageEntries = {};
 
-	static void SetUnconsciousState(bool isCritical, int nearestMedicDistMeters, bool isBeingTreated, int lockRemainingMs)
+	static void SetUnconsciousState(bool isCritical, int nearestResponderDistMeters, bool responderIsMedic, bool isBeingTreated, int lockRemainingMs)
 	{
 		s_bHasUnconsciousSync = true;
 		s_bIsCritical = isCritical;
-		s_iNearestMedicDistMeters = nearestMedicDistMeters;
+		s_iNearestResponderDistMeters = nearestResponderDistMeters;
+		s_bResponderIsMedic = responderIsMedic;
 		s_bIsBeingTreated = isBeingTreated;
 		s_iServerRemainingMs = lockRemainingMs;
 		s_iUnconsciousSyncTick = System.GetTickCount();
@@ -33,7 +35,7 @@ sealed class KDK_MedicalClientState
 	{
 		s_bHasUnconsciousSync = false;
 		s_bIsCritical = false;
-		s_iNearestMedicDistMeters = -1;
+		s_iNearestResponderDistMeters = -1;
 		s_bIsBeingTreated = false;
 		s_iServerRemainingMs = 0;
 		s_iUnconsciousSyncTick = 0;
@@ -49,14 +51,19 @@ sealed class KDK_MedicalClientState
 		return s_bIsCritical;
 	}
 
-	static int GetNearestMedicDistanceMeters()
+	static int GetNearestResponderDistanceMeters()
 	{
-		return s_iNearestMedicDistMeters;
+		return s_iNearestResponderDistMeters;
 	}
 
-	static bool HasFriendlyMedicNearby()
+	static bool IsResponderMedic()
 	{
-		return s_iNearestMedicDistMeters >= 0;
+		return s_bResponderIsMedic;
+	}
+
+	static bool HasFriendlyResponderNearby()
+	{
+		return s_iNearestResponderDistMeters >= 0;
 	}
 
 	static bool IsBeingTreated()
@@ -74,7 +81,7 @@ sealed class KDK_MedicalClientState
 
 	static int GetRemainingGiveUpMs()
 	{
-		if (!s_bHasUnconsciousSync || s_iNearestMedicDistMeters < 0)
+		if (!s_bHasUnconsciousSync || s_iNearestResponderDistMeters < 0)
 			return 0;
 
 		int elapsed = System.GetTickCount(s_iUnconsciousSyncTick);

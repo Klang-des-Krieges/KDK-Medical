@@ -9,10 +9,10 @@ StringTable {
    Author "KDK"
    LastChanged "KDK"
   }
-  CustomStringTableItem "{6A7E4D1C8B2F9501}" {
-   Id "KDK-Medical_FailReason_MedicOnly"
-   Target_en_us "Medic equipment (MedicalKit) required"
-   Target_de_de "Sanitäter-Ausrüstung (MedicalKit) erforderlich"
+  CustomStringTableItem "{6A7E4D1C8B2F95F7}" {
+   Id "KDK-Medical_HelperDistance"
+   Target_en_us "Nearest helper: %1 m"
+   Target_de_de "Nächster Helfer: %1 m"
    Modified 1797600000
    Author "KDK"
    LastChanged "KDK"
