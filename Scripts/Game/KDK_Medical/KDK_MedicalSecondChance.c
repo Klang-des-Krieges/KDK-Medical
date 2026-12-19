@@ -139,6 +139,14 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 			if (world)
 				m_fKDK_CriticalStartTimeMS = world.GetWorldTime();
 
+			array<ref SCR_PersistentDamageEffect> effects = {};
+			FindDamageEffectsOnHitZone(GetResilienceHitZone(), effects);
+			foreach (SCR_PersistentDamageEffect effect : effects)
+			{
+				if (effect.GetDamageType() == EDamageType.HEALING)
+					TerminateDamageEffect(effect);
+			}
+
 			KDK_CaptureDownedInstigator();
 		}
 

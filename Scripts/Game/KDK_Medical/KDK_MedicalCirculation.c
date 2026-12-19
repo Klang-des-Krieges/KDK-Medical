@@ -1,34 +1,5 @@
-modded class ACE_Medical_BloodLossDamageEffect
-{
-	override protected float ComputeEffectiveTotalBloodLoss(float timeSlice, SCR_ExtendedDamageManagerComponent dmgManager)
-	{
-		float bloodLoss = super.ComputeEffectiveTotalBloodLoss(timeSlice, dmgManager);
-		SCR_CharacterDamageManagerComponent characterDamageManager = SCR_CharacterDamageManagerComponent.Cast(dmgManager);
-		if (!characterDamageManager || characterDamageManager.ACE_Medical_WasSecondChanceGranted())
-			return bloodLoss;
-
-		return characterDamageManager.GetBloodHitZone().GetTotalBleedingAmount() * timeSlice;
-	}
-}
-
 modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 {
-	override void ACE_Medical_UpdateResilienceRegenScale()
-	{
-		super.ACE_Medical_UpdateResilienceRegenScale();
-
-		if (!s_ACE_Medical_Core_Settings)
-			return;
-
-		if (KDK_NeedsCPR() || GetBloodHitZone().GetDamageState() == ECharacterBloodState.UNCONSCIOUS)
-			m_fACE_Medical_ResilienceRegenScale = 0;
-		else
-			m_fACE_Medical_ResilienceRegenScale = s_ACE_Medical_Core_Settings.m_fDefaultResilienceRegenScale;
-
-		if (ACE_Medical_WasSecondChanceGranted())
-			m_fACE_Medical_ResilienceRegenScale = Math.Min(m_fACE_Medical_ResilienceRegenScale, s_ACE_Medical_Core_Settings.m_fSecondChanceResilienceRegenScale);
-	}
-
 	bool KDK_NeedsCPR()
 	{
 		if (!m_ACE_Medical_Vitals)
@@ -36,18 +7,6 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 
 		ACE_Medical_EVitalStateID state = m_ACE_Medical_Vitals.GetVitalStateID();
 		return state == ACE_Medical_EVitalStateID.CARDIAC_ARREST || state == ACE_Medical_EVitalStateID.RESUSCITATION;
-	}
-
-	override bool ACE_Medical_CanApplyEpinephrine(out SCR_EConsumableFailReason failReason)
-	{
-		if (!super.ACE_Medical_CanApplyEpinephrine(failReason))
-			return false;
-
-		if (!KDK_NeedsCPR())
-			return true;
-
-		failReason = SCR_EConsumableFailReason.KDK_MEDICAL_CPR_REQUIRED;
-		return false;
 	}
 }
 
@@ -62,6 +21,12 @@ modded class ACE_Medical_VitalStateThresholdTransition
 
 modded class ACE_Medical_ReviveTransition
 {
+	override void OnPerform(ACE_Medical_CharacterContext context)
+	{
+		super.OnPerform(context);
+		context.m_pDamageManager.RegenVirtualHitZone(context.m_pDamageManager.GetResilienceHitZone());
+	}
+
 	override bool ShouldBePerformed(ACE_Medical_CharacterContext context, float timeSlice)
 	{
 		if (!context.m_pVitals.IsCPRPerformed())
@@ -79,7 +44,7 @@ modded class ACE_Medical_CPRUserAction
 	protected bool KDK_CanResuscitate(IEntity patient)
 	{
 		ChimeraCharacter character = ChimeraCharacter.Cast(patient);
-		if (!character)
+		if (!character || !character.GetCharacterController() || character.GetCharacterController().GetLifeState() != ECharacterLifeState.INCAPACITATED)
 			return false;
 
 		SCR_CharacterDamageManagerComponent damageManager = SCR_CharacterDamageManagerComponent.Cast(character.GetDamageManager());
@@ -106,31 +71,18 @@ modded class ACE_Medical_CPRUserAction
 	}
 }
 
-[BaseContainerProps()]
-modded class ACE_Medical_ConsumableAmmoniumCarbonate
+modded class SCR_CharacterResilienceHitZone
 {
-	override bool CanApplyEffect(notnull IEntity target, notnull IEntity user, out SCR_EConsumableFailReason failReason)
+	override float ComputeEffectiveDamage(notnull BaseDamageContext damageContext, bool isDOT)
 	{
-		ChimeraCharacter character = ChimeraCharacter.Cast(target);
-		if (!character)
-			return false;
+		float damage = super.ComputeEffectiveDamage(damageContext, isDOT);
+		if (damageContext.damageType == EDamageType.HEALING)
+		{
+			SCR_CharacterDamageManagerComponent manager = SCR_CharacterDamageManagerComponent.Cast(GetHitZoneContainer());
+			if (manager && manager.KDK_NeedsCPR())
+				return 0;
+		}
 
-		SCR_CharacterDamageManagerComponent damageManager = SCR_CharacterDamageManagerComponent.Cast(character.GetDamageManager());
-		if (!damageManager || damageManager.ACE_Medical_WasSecondChanceGranted())
-			return false;
-
-		return super.CanApplyEffect(target, user, failReason);
-	}
-
-	override bool CanApplyEffectToHZ(notnull IEntity target, notnull IEntity user, ECharacterHitZoneGroup group, out SCR_EConsumableFailReason failReason = SCR_EConsumableFailReason.NONE)
-	{
-		return CanApplyEffect(target, user, failReason) && super.CanApplyEffectToHZ(target, user, group, failReason);
-	}
-
-	override void ApplyEffect(notnull IEntity target, notnull IEntity user, IEntity item, ItemUseParameters animParams)
-	{
-		SCR_EConsumableFailReason reason;
-		if (CanApplyEffect(target, user, reason))
-			super.ApplyEffect(target, user, item, animParams);
+		return damage;
 	}
 }

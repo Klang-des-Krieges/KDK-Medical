@@ -53,7 +53,7 @@ sealed class KDK_MedicalHelper
 		if (consumableType == SCR_EConsumableType.SALINE)
 			return true;
 
-		if (consumableType == SCR_EConsumableType.ACE_MEDICAL_EPINEPHRINE)
+		if (consumableType == SCR_EConsumableType.ACE_MEDICAL_EPINEPHRINE_INJECTOR)
 			return true;
 
 		return false;

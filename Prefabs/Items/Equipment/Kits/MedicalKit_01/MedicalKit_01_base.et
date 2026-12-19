@@ -5,20 +5,6 @@ GenericEntity : "{C95E11C60810F432}Prefabs/Items/Core/Item_Base.et" {
    Attributes SCR_ItemAttributeCollection "{5E4E8A78F11700F6}" {
     m_Size SLOT_1x1
    }
-   MultiSlots {
-    MultiSlotConfiguration "{66E83E2AB3E32CD4}" {
-     NumSlots 0
-    }
-    MultiSlotConfiguration "{66E83E2AD137C97B}" {
-     NumSlots 0
-    }
-    MultiSlotConfiguration "{66E83E2AC236DEDE}" {
-     NumSlots 0
-    }
-    MultiSlotConfiguration "{66E83E2AE241C25A}" {
-     NumSlots 0
-    }
-   }
   }
  }
 }

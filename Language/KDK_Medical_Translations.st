@@ -27,8 +27,8 @@ StringTable {
   }
   CustomStringTableItem "{6A7E4D1C8B2F9503}" {
    Id "KDK-Medical_State_Critical"
-   Target_en_us "Critically injured — Medic required"
-   Target_de_de "Kritisch verletzt — Sanitäter erforderlich"
+   Target_en_us "Critically injured"
+   Target_de_de "Kritisch verletzt"
    Modified 1797600000
    Author "KDK"
    LastChanged "KDK"

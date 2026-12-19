@@ -5,31 +5,57 @@ modded enum SCR_EConsumableFailReason
 }
 
 [BaseContainerProps()]
-modded class ACE_Medical_ConsumableEpinephrine : SCR_ConsumableEffectHealthItems
+modded class ACE_Medical_ConsumableMedication
 {
 	override bool CanApplyEffect(notnull IEntity target, notnull IEntity user, out SCR_EConsumableFailReason failReason)
 	{
-		if (!KDK_MedicalHelper.IsMedic(user))
+		if (m_eDeviceType == SCR_EConsumableType.ACE_MEDICAL_EPINEPHRINE_INJECTOR)
 		{
-			failReason = SCR_EConsumableFailReason.KDK_MEDICAL_MEDIC_ONLY;
-			return false;
+			if (!KDK_MedicalHelper.IsMedic(user))
+			{
+				failReason = SCR_EConsumableFailReason.KDK_MEDICAL_MEDIC_ONLY;
+				return false;
+			}
+
+			SCR_CharacterDamageManagerComponent manager = SCR_CharacterDamageManagerComponent.Cast(target.FindComponent(SCR_CharacterDamageManagerComponent));
+			if (manager && manager.KDK_NeedsCPR())
+			{
+				failReason = SCR_EConsumableFailReason.KDK_MEDICAL_CPR_REQUIRED;
+				return false;
+			}
 		}
 
 		return super.CanApplyEffect(target, user, failReason);
 	}
 
+	override bool CanApplyEffectToHZ(notnull IEntity target, notnull IEntity user, ECharacterHitZoneGroup group, out SCR_EConsumableFailReason failReason = SCR_EConsumableFailReason.NONE)
+	{
+		return CanApplyEffect(target, user, failReason) && super.CanApplyEffectToHZ(target, user, group, failReason);
+	}
+
 	override void ApplyEffect(notnull IEntity target, notnull IEntity user, IEntity item, ItemUseParameters animParams)
 	{
 		SCR_EConsumableFailReason reason;
-		if (CanApplyEffect(target, user, reason))
-			super.ApplyEffect(target, user, item, animParams);
+		if (!CanApplyEffect(target, user, reason))
+			return;
+
+		super.ApplyEffect(target, user, item, animParams);
+		if (Replication.IsServer() && m_eDeviceType == SCR_EConsumableType.MORPHINE && target.FindComponent(ACE_Medical_MedicationComponent))
+		{
+			SCR_CharacterDamageManagerComponent manager = SCR_CharacterDamageManagerComponent.Cast(target.FindComponent(SCR_CharacterDamageManagerComponent));
+			if (manager)
+				manager.KDK_OnMorphineApplied(user);
+		}
 	}
 }
 
-modded class ACE_Medical_EpinephrineUserAction : SCR_MorphineUserAction
+modded class SCR_MorphineUserAction
 {
 	override bool CanBePerformedScript(IEntity user)
 	{
+		if (m_eConsumableType != SCR_EConsumableType.ACE_MEDICAL_EPINEPHRINE_INJECTOR)
+			return super.CanBePerformedScript(user);
+
 		ChimeraCharacter userCharacter = ChimeraCharacter.Cast(user);
 		if (!userCharacter)
 			return false;
