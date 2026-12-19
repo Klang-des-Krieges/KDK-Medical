@@ -69,4 +69,4 @@ Wichtige Standardwerte:
 ## Kompatibilität
 
 - **WCS_LoadoutEditor / JXPLoadoutEditor / KDK-Arsenal**: `WCS_LoadoutEditor` überschreibt auf `MedicalKit_01_base.et` die Komponente `{5E4E8A7876A50FDC}` mit `SCR_UniversalInventoryStorageComponent` (`m_Size SLOT_1x1`). Da `KDK-Medical` von beiden Mods abhängt, lädt es danach und stellt `ACE_Medical_MedicalKitInventoryStorageComponent` auf `{5E4E8A7876A50FDC}` samt `m_Size SLOT_1x1` und den ACE-`MultiSlots` wieder her (so bleibt das MedicalKit auch für `MedicalKit_01_USSR.et` vollständig erhalten). Die Sanitäter-Loadouts in KDK-Arsenal enthalten jeweils das passende MedicalKit.
-- **Arsenal**: In den Fraktionen US und UdSSR ergänzt KDK-Medical den von KDK-Core gewählten Gegenstandskatalog um die ACE-Medikamentenliste. Epinephrin, Riechsalz, Metoprolol, Naloxon und Phenylephrin kosten jeweils drei Vorräte.
+- **Arsenal**: Beim Start ergänzt KDK-Medical die PPX-Gegenstandskataloge der USA und der UdSSR um fehlende Einträge aus der ACE-Medikamentenliste. Das Skript erkennt diese Kataloge an der Teilliste `Others - NonArsenalCosts`. Epinephrin, Riechsalz, Metoprolol, Naloxon und Phenylephrin kosten jeweils drei Vorräte.
