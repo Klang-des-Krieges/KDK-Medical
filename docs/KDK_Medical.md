@@ -1,8 +1,8 @@
 # KDK-Medical
 
-`KDK-Medical` passt **ACE Medical Core Dev** (`6586079789278413`) so an, dass sich normale Gefechte bis zur tödlichen Verwundung wie im Basisspiel anfühlen, tödliche Treffer (außer Kopfschüssen, Stürzen und Overkill) jedoch einen kritischen Zustand erzeugen, für den ein Sanitäter nötig ist.
+`KDK-Medical` passt **ACE Medical Core Dev** (`6586079789278413`) und **ACE Medical Circulation Dev** (`65AD7D4F994EA327`) an. Ein tödlicher Treffer mit Zweiter Chance führt zum Herzstillstand. Gewöhnliche Ohnmacht löst keinen Herzstillstand aus.
 
-**Abhängigkeiten:** Arma Reforger, `ACE Core Dev` (`65AD7D0D9941A380`), `ACE Medical Core Dev` (`6586079789278413`), `KDK-Core` (`6A70C684F641059A`), `WCS_LoadoutEditor` (`61D57616CAFBB23D`). `ACE Medical Hitzones Dev` wird nicht verwendet; `KDK-Core` bleibt frei von ACE-Abhängigkeiten.
+**Abhängigkeiten:** Arma Reforger, `ACE Core Dev` (`65AD7D0D9941A380`), `ACE Medical Core Dev` (`6586079789278413`), `ACE Medical Circulation Dev` (`65AD7D4F994EA327`), `KDK-Core` (`6A70C684F641059A`), `WCS_LoadoutEditor` (`61D57616CAFBB23D`). `ACE Medical Hitzones Dev` wird nicht verwendet; `KDK-Core` bleibt frei von ACE-Abhängigkeiten.
 
 ## Konfiguration (`$profile:KDK_Medical.json`)
 
@@ -13,10 +13,10 @@ Wichtige Standardwerte:
 | Schlüssel | Standard | Wirkung |
 | --- | --- | --- |
 | `defaultResilienceRegenScale` | `1.0` | Normales Aufwachen aus Ohnmacht wie in Vanilla |
-| `secondChanceResilienceRegenScale` | `0.0` | Im kritischen Zustand kein selbstständiges Aufwachen |
-| `bleedingRateScale` / `bloodRegenScale` / `resilienceDamageScale` | `1.0` | Blutverlust, Blutregeneration und Resilienzschaden wie in Vanilla |
+| `secondChanceResilienceRegenScale` | `0.0` | ACE-Core-Wert. Circulation regelt die Erholung nach Herzstillstand |
+| `bleedingRateScale` / `bloodRegenScale` / `resilienceDamageScale` | `1.0` | Multiplikatoren für Blutung, Blutregeneration und Resilienzschaden |
 | `bleedOutForPlayersEnabled` | `true` | Verbluten für Spieler aktiv |
-| `minHealthScaledForEpinephrine` | `0.33` | Mindestgesundheit für Epinephrin |
+| `minHealthScaledForEpinephrine` | `0.33` | ACE-Core-Wert ohne Einfluss auf den Circulation-Injektor |
 | `medicalKitMaxHealScaled` / `medicalKitHealingPerExecution` | `1.0` / `10.0` | MedicalKit heilt überall bis 100 % |
 | `secondChanceOnHead` / `Chest` / `Abdomen` | `0.0` / `1.0` / `1.0` | Zweite Chance bei Brust/Bauch, nicht bei Kopf |
 | `secondChanceForFallDamageEnabled` / `secondChanceForAIEnabled` | `false` | Keine Zweite Chance bei Stürzen oder KI |
@@ -31,9 +31,10 @@ Wichtige Standardwerte:
 | `postRevivePenaltyDurationSeconds` | `60.0` | Dauer des Nachwirkungs-Malus nach kritischer Wiederbelebung |
 | `postReviveStaminaDrainMultiplier` / `postReviveInitialStaminaCap` | `1.5` / `0.45` | Ausdauerverbrauch und maximale Startausdauer im Malus |
 
-## Normaler Kampf und Hybrid-Morphin
+## Blut und Medikamente
 
-- **Morphin** (`KDK_MedicalMorphine.c`): `ACE_Medical_ConsumableMorphine` prüft sowohl physischen Schaden als auch Schmerz/Nachwirkungs-Malus und wendet zusätzlich zu `ACE_Medical_MorphineDamageEffect` das reguläre `SCR_MorphineDamageEffect` (0,5 HP/s über 25 s) auf alle physischen HitZones an. Bewegung während der Injektion bleibt wie in Vanilla erlaubt.
+- Circulation bestimmt Blutvolumen, Blutungsschwellen und Medikamentenwirkung. Morphin wirkt über das Dosissystem von Circulation. Eine Injektion durch einen Sanitäter zählt für die Nachbehandlung.
+
 - **Schmerzeffekt**: `ACE_Medical_PainScreenEffect` wird nur aktiviert, solange beim Spieler nach einer Second-Chance-Wiederbelebung der Nachwirkungs-Malus aktiv ist.
 
 ## Second Chance, Overkill und Timeout
