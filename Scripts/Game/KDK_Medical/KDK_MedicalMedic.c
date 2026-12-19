@@ -4,6 +4,7 @@ modded enum SCR_EConsumableFailReason
 	KDK_MEDICAL_CPR_REQUIRED
 }
 
+[BaseContainerProps()]
 modded class ACE_Medical_ConsumableEpinephrine : SCR_ConsumableEffectHealthItems
 {
 	override bool CanApplyEffect(notnull IEntity target, notnull IEntity user, out SCR_EConsumableFailReason failReason)
@@ -57,6 +58,7 @@ modded class ACE_Medical_EpinephrineUserAction : SCR_MorphineUserAction
 	}
 }
 
+[BaseContainerProps()]
 modded class SCR_ConsumableEffectBase
 {
 	override float GetUsageSpeedFactor(notnull SCR_ChimeraCharacter character)
@@ -68,6 +70,7 @@ modded class SCR_ConsumableEffectBase
 	}
 }
 
+[BaseContainerProps()]
 modded class SCR_ConsumableSalineBag
 {
 	override ItemUseParameters GetAnimationParameters(IEntity item, notnull IEntity target, ECharacterHitZoneGroup group = ECharacterHitZoneGroup.VIRTUAL)

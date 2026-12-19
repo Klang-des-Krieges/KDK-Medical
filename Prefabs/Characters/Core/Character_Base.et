@@ -1,69 +1,6 @@
 SCR_ChimeraCharacter {
  ID "520EC961A090B1EE"
  components {
-  SCR_CharacterDamageManagerComponent "{55872AD7B4E959F2}" : "{73C708A20F8B22E6}Prefabs/Characters/Core/DamageManager_Character_Base.ct" {
-   "Additional hit zones" {
-    SCR_CharacterBloodHitZone Blood {
-     MaxHealth 6000
-     "DamageState threshold" {
-      0.998
-      0.5
-      0.333
-     }
-    }
-    SCR_CharacterHeadHitZone Head {
-     m_fBleedingRateScale 0.65
-    }
-    ACE_Medical_CharacterChestHitZone Chest {
-     m_fBleedingRateScale 0.65
-    }
-    ACE_Medical_CharacterAbdomenHitZone Abdomen {
-     m_fBleedingRateScale 0.65
-    }
-    ACE_Medical_HipsHitZone Hips {
-     m_fBleedingRateScale 0.65
-    }
-    SCR_CharacterHitZone RArm {
-     m_fBleedingRateScale 0.65
-    }
-    SCR_CharacterHitZone LArm {
-     m_fBleedingRateScale 0.65
-    }
-    SCR_CharacterHitZone RForearm {
-     m_fBleedingRateScale 0.65
-    }
-    SCR_CharacterHitZone LForearm {
-     m_fBleedingRateScale 0.65
-    }
-    SCR_CharacterHitZone RHand {
-     m_fBleedingRateScale 0.65
-    }
-    SCR_CharacterHitZone LHand {
-     m_fBleedingRateScale 0.65
-    }
-    SCR_CharacterHitZone RThigh {
-     m_fBleedingRateScale 0.65
-    }
-    SCR_CharacterHitZone LThigh {
-     m_fBleedingRateScale 0.65
-    }
-    SCR_CharacterHitZone RCalf {
-     m_fBleedingRateScale 0.65
-    }
-    SCR_CharacterHitZone LCalf {
-     m_fBleedingRateScale 0.65
-    }
-    SCR_CharacterHitZone RFoot {
-     m_fBleedingRateScale 0.65
-    }
-    SCR_CharacterHitZone LFoot {
-     m_fBleedingRateScale 0.65
-    }
-    ACE_Medical_NeckHitZone Neck {
-     m_fBleedingRateScale 10
-    }
-   }
-  }
   ActionsManagerComponent "{520EA1D2F659CE02}" {
    additionalActions {
     ACE_Medical_EpinephrineUserAction "{60CF45A52131AD5A}" {

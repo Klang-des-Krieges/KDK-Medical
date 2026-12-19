@@ -20,7 +20,7 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 		if (!s_ACE_Medical_Core_Settings)
 			return;
 
-		if (GetBloodHitZone().GetDamageState() == ECharacterBloodState.UNCONSCIOUS)
+		if (KDK_NeedsCPR() || GetBloodHitZone().GetDamageState() == ECharacterBloodState.UNCONSCIOUS)
 			m_fACE_Medical_ResilienceRegenScale = 0;
 		else
 			m_fACE_Medical_ResilienceRegenScale = s_ACE_Medical_Core_Settings.m_fDefaultResilienceRegenScale;
@@ -49,7 +49,6 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 		failReason = SCR_EConsumableFailReason.KDK_MEDICAL_CPR_REQUIRED;
 		return false;
 	}
-
 }
 
 modded class ACE_Medical_VitalStateThresholdTransition
@@ -107,6 +106,7 @@ modded class ACE_Medical_CPRUserAction
 	}
 }
 
+[BaseContainerProps()]
 modded class ACE_Medical_ConsumableAmmoniumCarbonate
 {
 	override bool CanApplyEffect(notnull IEntity target, notnull IEntity user, out SCR_EConsumableFailReason failReason)

@@ -1,3 +1,4 @@
+[BaseContainerProps()]
 modded class ACE_Medical_ConsumableMorphine : SCR_ConsumableEffectHealthItems
 {
 	protected static const float KDK_VANILLA_MORPHINE_REGEN_SPEED = 0.5;
