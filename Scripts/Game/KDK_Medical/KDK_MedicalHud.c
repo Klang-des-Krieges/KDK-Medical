@@ -13,6 +13,11 @@ sealed class KDK_MedicalHud
 	protected static Widget s_wGiveUpBarBg;
 	protected static ProgressBarWidget s_wGiveUpBarFill;
 	protected static Widget s_wStateAccent;
+	protected static Widget s_wDismissButton;
+	protected static Widget s_wDismissText;
+	protected static SCR_ChimeraCharacter s_UnconsciousCharacter;
+	protected static bool s_bDismissed;
+	protected static bool s_bDismissReady;
 
 	protected static ref array<Widget> s_aTriageRoots = {};
 	protected static int s_iLastUpdateTick;
@@ -52,6 +57,12 @@ sealed class KDK_MedicalHud
 		ECharacterLifeState lifeState = controller.GetLifeState();
 		if (lifeState == ECharacterLifeState.INCAPACITATED)
 		{
+			if (s_UnconsciousCharacter != localChar)
+			{
+				HideUnconscious();
+				s_UnconsciousCharacter = localChar;
+				s_fHoldSeconds = 0;
+			}
 			UpdateUnconscious(hudManager, dt, nowTick);
 			HideTriageMarkers();
 			return;
@@ -68,6 +79,7 @@ sealed class KDK_MedicalHud
 
 	static void Destroy()
 	{
+		HideUnconscious();
 		if (s_wUnconsciousRoot)
 		{
 			s_wUnconsciousRoot.RemoveFromHierarchy();
@@ -81,6 +93,8 @@ sealed class KDK_MedicalHud
 		s_wGiveUpBarBg = null;
 		s_wGiveUpBarFill = null;
 		s_wStateAccent = null;
+		s_wDismissButton = null;
+		s_wDismissText = null;
 
 		foreach (Widget w : s_aTriageRoots)
 		{
@@ -109,6 +123,8 @@ sealed class KDK_MedicalHud
 		s_wGiveUpBarBg = s_wUnconsciousRoot.FindAnyWidget("GiveUpBarBg");
 		s_wGiveUpBarFill = ProgressBarWidget.Cast(s_wUnconsciousRoot.FindAnyWidget("GiveUpBarFill"));
 		s_wStateAccent = s_wUnconsciousRoot.FindAnyWidget("StateAccent");
+		s_wDismissButton = s_wUnconsciousRoot.FindAnyWidget("DismissButton");
+		s_wDismissText = s_wUnconsciousRoot.FindAnyWidget("DismissText");
 		if (s_wGiveUpBarFill)
 		{
 			s_wGiveUpBarFill.SetMin(0);
@@ -120,6 +136,9 @@ sealed class KDK_MedicalHud
 
 	protected static void HideUnconscious()
 	{
+		s_UnconsciousCharacter = null;
+		s_bDismissed = false;
+		s_bDismissReady = false;
 		if (s_wUnconsciousRoot)
 			s_wUnconsciousRoot.SetVisible(false);
 	}
@@ -129,7 +148,40 @@ sealed class KDK_MedicalHud
 		if (!EnsureUnconsciousWidgets(hudManager))
 			return;
 
-		s_wUnconsciousRoot.SetVisible(true);
+		MenuManager menuManager = GetGame().GetMenuManager();
+		bool menuOpen = menuManager && menuManager.IsAnyMenuOpen();
+		bool showPopup = !s_bDismissed && !menuOpen;
+		s_wUnconsciousRoot.SetVisible(showPopup);
+
+		InputManager inputManager = GetGame().GetInputManager();
+		bool overDismiss = false;
+		if (showPopup && inputManager && s_wDismissButton)
+		{
+			bool gamepad = inputManager.GetLastUsedInputDevice() == EInputDeviceType.GAMEPAD;
+			if (gamepad)
+			{
+				inputManager.ActivateAction("MenuSelect");
+				bool pressed = inputManager.GetActionTriggered("MenuSelect");
+				if (pressed && s_bDismissReady)
+					DismissUnconscious();
+				s_bDismissReady = !pressed;
+			}
+			else
+			{
+				inputManager.ActivateContext("KDK_MedicalCursorContext");
+				overDismiss = IsMouseOverDismiss();
+				s_bDismissReady = false;
+			}
+			if (s_wDismissText)
+			{
+				if (gamepad || overDismiss)
+					s_wDismissText.SetColor(Color(0.761, 0.392, 0.078, 1));
+				else
+					s_wDismissText.SetColor(Color(1, 1, 1, 1));
+			}
+		}
+		else
+			s_bDismissReady = false;
 
 		bool isCritical = KDK_MedicalClientState.IsCritical();
 		if (s_wStateAccent)
@@ -187,16 +239,10 @@ sealed class KDK_MedicalHud
 		}
 
 		bool holdingFire = false;
-		MenuManager menuManager = GetGame().GetMenuManager();
-		bool menuOpen = menuManager && menuManager.IsAnyMenuOpen();
-		if (!menuOpen)
+		if (!menuOpen && inputManager)
 		{
-			InputManager inputManager = GetGame().GetInputManager();
-			if (inputManager)
-			{
-				inputManager.ActivateContext("CharacterWeaponContext");
-				holdingFire = inputManager.GetActionValue("CharacterFire") > 0.5;
-			}
+			inputManager.ActivateContext("CharacterWeaponContext");
+			holdingFire = !overDismiss && inputManager.GetActionValue("CharacterFire") > 0.5;
 		}
 
 		float holdDuration = KDK_MedicalConfig.GetGiveUpHoldSeconds();
@@ -234,6 +280,29 @@ sealed class KDK_MedicalHud
 			if (s_wGiveUpBarBg)
 				s_wGiveUpBarBg.SetVisible(false);
 		}
+	}
+
+	static void DismissUnconscious()
+	{
+		if (!s_UnconsciousCharacter || !s_wUnconsciousRoot || !s_wUnconsciousRoot.IsVisible())
+			return;
+
+		MenuManager menuManager = GetGame().GetMenuManager();
+		if (menuManager && menuManager.IsAnyMenuOpen())
+			return;
+
+		s_bDismissed = true;
+		s_wUnconsciousRoot.SetVisible(false);
+	}
+
+	protected static bool IsMouseOverDismiss()
+	{
+		float x, y, width, height;
+		s_wDismissButton.GetScreenPos(x, y);
+		s_wDismissButton.GetScreenSize(width, height);
+		int mouseX, mouseY;
+		WidgetManager.GetMousePos(mouseX, mouseY);
+		return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
 	}
 
 	protected static void HideTriageMarkers()
@@ -340,6 +409,18 @@ sealed class KDK_MedicalHud
 		}
 
 		return s_aTriageRoots[index];
+	}
+}
+
+sealed class KDK_MedicalDismissButton : ScriptedWidgetComponent
+{
+	override bool OnClick(Widget w, int x, int y, int button)
+	{
+		if (button != 0)
+			return false;
+
+		KDK_MedicalHud.DismissUnconscious();
+		return true;
 	}
 }
 
