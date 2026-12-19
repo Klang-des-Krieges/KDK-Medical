@@ -17,7 +17,7 @@
 - Das MedicalKit belegt einen Inventarplatz und heilt überall bis 100 Prozent.
 - Bei einer Zweiten Chance kommt es zum Herzstillstand. Helfer können den Kreislauf durch Herz-Lungen-Wiederbelebung wiederherstellen. Danach kann der Patient von selbst zu Bewusstsein kommen.
 - Puls und Blutdruck können am Patienten überprüft werden.
-- Epinephrin steht nicht allgemein im Arsenal zum Kauf und kann nur von Sanitätern verabreicht werden.
+- Alle Spieler können Medikamente im Arsenal beziehen und verabreichen.
 - Sanitäter wenden Verbände, Tourniquets, Kochsalzlösung, Epinephrin und das MedicalKit mit anderthalbfacher Geschwindigkeit an.
 - Sanitäter sehen im Umkreis von 150 Metern dezente 3D-Markierungen für kritisch verletzte Verbündete, farblich getrennt nach blutend und stabilisiert.
 - Nach einer Wiederbelebung aus dem kritischen Zustand bestehen für 60 Sekunden Schmerzen und ein Ausdauermalus. Eine Folgebehandlung durch einen Sanitäter mit Morphin und dem MedicalKit hebt den Malus vorzeitig auf.
@@ -25,6 +25,6 @@
 
 ## Aufgeben und Übersicht
 
-- Bei Bewusstlosigkeit zeigt eine Anzeige den Zustand, die Entfernung zum nächsten Sanitäter, eine laufende Behandlung und die Restzeit bis zum Aufgeben.
-- Ist kein verbündeter Sanitäter innerhalb von 150 Metern, ist das Aufgeben sofort freigeschaltet. Sonst beträgt die Sperre 15 Sekunden im kritischen Zustand und 30 Sekunden bei normaler Ohnmacht.
+- Bei Bewusstlosigkeit zeigt eine Anzeige den Zustand, die Entfernung zum nächsten verbündeten Sanitäter oder, falls keiner in Reichweite ist, zum nächsten Helfer mit passenden Vorräten, eine laufende Behandlung und die Restzeit bis zum Aufgeben.
+- Ist weder ein verbündeter Sanitäter noch ein Helfer mit passenden Vorräten innerhalb von 150 Metern, ist das Aufgeben sofort freigeschaltet. Sonst beträgt die Sperre 15 Sekunden im kritischen Zustand und 30 Sekunden bei normaler Ohnmacht.
 - Nach Ablauf der Sperre beendet das dreisekündige Halten der Feuertaste oder der Respawn im Pausemenü die Ohnmacht. Der Abschuss zählt weiterhin für den ursprünglichen Angreifer.

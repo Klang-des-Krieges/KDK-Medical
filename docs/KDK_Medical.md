@@ -26,7 +26,7 @@ Wichtige Standardwerte:
 | `criticalTimeoutSeconds` | `300` | Automatischer Tod nach 5 Minuten im kritischen Zustand |
 | `criticalGiveUpDelaySeconds` / `normalGiveUpDelaySeconds` | `15` / `30` | Sperrzeit für Aufgeben (kritisch / normale Ohnmacht) |
 | `giveUpHoldSeconds` | `3.0` | Haltezeit der Feuertaste zum Aufgeben |
-| `medicCheckRadiusMeters` | `150.0` | Suchradius für Sanitäter und Triage-Marker |
+| `medicCheckRadiusMeters` | `150.0` | Suchradius für Sanitäter, Helfer und Triage-Marker |
 | `medicTreatmentSpeedMultiplier` | `1.5` | Behandlungsgeschwindigkeit für Sanitäter |
 | `postRevivePenaltyDurationSeconds` | `60.0` | Dauer des Nachwirkungs-Malus nach kritischer Wiederbelebung |
 | `postReviveStaminaDrainMultiplier` / `postReviveInitialStaminaCap` | `1.5` / `0.45` | Ausdauerverbrauch und maximale Startausdauer im Malus |
@@ -51,7 +51,7 @@ Wichtige Standardwerte:
 ## Sanitäter-Rolle, Triage und Nachwirkung
 
 - **Sanitäter-Prüfung** (`KDK_MedicalHelper.c`): Ein Charakter ist Sanitäter, wenn er mindestens ein Item mit `ACE_Medical_MedicalKitInventoryStorageComponent` im Inventar oder in der Hand trägt. `SCR_EGroupRole.MEDIC` wird ignoriert.
-- **Epinephrin** (`KDK_MedicalMedic.c`, `Configs/EntityCatalog/ACE_InventoryItems_EntityCatalog_Medical.conf`): `SCR_ArsenalItem` wird deaktiviert (`SCR_NonArsenalItemCostCatalogData` mit Versorgungskosten 3). Nur Sanitäter können Epinephrin verabreichen (`#KDK-Medical_FailReason_MedicOnly`).
+- Alle Spieler können die Medikamente im Arsenal beziehen und anwenden. Bei Herzstillstand ist vor der Epinephringabe eine Reanimation nötig.
 - **Behandlungsgeschwindigkeit**: Sanitäter behandeln mit Faktor `1.5` bei Verbänden, Tourniquets, Kochsalzlösung, Epinephrin und `SCR_HealSupportStationAction`.
 - **Triage-Marker** (`KDK_MedicalHud.c`): Lebende Sanitäter sehen bis zu 12 kritisch verletzte Verbündete innerhalb von 150 m als dezente 3D-Markierung (rot = blutend, gelb = stabilisiert). Es gibt keine Kartenmarker und keine XP-/Leaderboard-Belohnungen.
 - **Nachwirkungs-Malus** (`KDK_MedicalPostRevive.c`): Nach einem Second-Chance-Revive bleiben für 60 s Schmerzen (Schmerz-HitZone auf max. 0,30 skaliert) und ein erhöhter Ausdauerverbrauch aktiv. Wendet ein Sanitäter anschließend Morphin und das MedicalKit an, endet der Malus sofort.
@@ -59,12 +59,14 @@ Wichtige Standardwerte:
 ## Aufgeben und `KDK_Respawn_Logic.c`
 
 - `KDK_MedicalGiveUp.c` erweitert `SCR_CharacterControllerComponent::KDK_GetRespawnBlockRemainingMs()` aus `KDK-Core`:
-  - Ohne verbündeten Sanitäter im 150-m-Radius ist Aufgeben sofort möglich (`0 ms`).
-  - Mit Sanitäter im Radius beträgt die Sperre `15 s` im kritischen Zustand und `30 s` bei normaler Ohnmacht.
+  - Ohne verbündeten Sanitäter oder Helfer mit passenden Vorräten im 150-m-Radius ist Aufgeben sofort möglich (`0 ms`).
+  - Mit Sanitäter oder geeignetem Helfer im Radius beträgt die Sperre `15 s` im kritischen Zustand und `30 s` bei normaler Ohnmacht.
 - `SCR_RespawnComponent::RequestPlayerSuicide()` leitet bei `INCAPACITATED` auf den Server-RPC `KDK_RequestGiveUp` auf `SCR_PlayerController` um statt `ForceDeath()` aufzurufen.
-- Das Bewusstlos-HUD (`KDK_Medical_UnconsciousHud.layout`) zeigt den Zustand, den Abstand zum nächsten Sanitäter, den Hinweis „Wird behandelt …“ und nach Ablauf der Sperre den Haltehinweis für die Feuertaste (`CharacterFire`, 3 s). Der farbige obere Rand unterscheidet kritische Verletzungen (rot) von normaler Ohnmacht (orange). Der native Fortschrittsbalken erscheint beim Halten der Feuertaste und bleibt auf 0–100 % begrenzt.
+- Das Bewusstlos-HUD (`KDK_Medical_UnconsciousHud.layout`) zeigt den Zustand, den Abstand zum nächsten verbündeten Sanitäter (ersatzweise zum nächsten geeigneten Helfer), den Hinweis „Wird behandelt …“ und nach Ablauf der Sperre den Haltehinweis für die Feuertaste (`CharacterFire`, 3 s). Der farbige obere Rand unterscheidet kritische Verletzungen (rot) von normaler Ohnmacht (orange). Der native Fortschrittsbalken erscheint beim Halten der Feuertaste und bleibt auf 0–100 % begrenzt.
+- Als geeignete Vorräte zählen Riechsalz bei stabilem Kreislauf, anwendbare Kochsalzlösung bei Blutverlust der Klasse III oder IV, Verbände bei Blutungen und Tourniquets bei einer dafür geeigneten Extremitätenblutung. Bereits angelegte Tourniquets und laufende Infusionen zählen nicht.
 - Lokalisierung: Deutsch (`de_de`) und Englisch (`en_us` / Fallback) in `Language/KDK_Medical_Translations.st`.
 
 ## Kompatibilität
 
-- **WCS_LoadoutEditor / JXPLoadoutEditor / KDK-Arsenal**: `WCS_LoadoutEditor` überschreibt auf `MedicalKit_01_base.et` die Komponente `{5E4E8A7876A50FDC}` mit `SCR_UniversalInventoryStorageComponent` (`m_Size SLOT_1x1`). Da `KDK-Medical` von beiden Mods abhängt, lädt es danach und stellt `ACE_Medical_MedicalKitInventoryStorageComponent` auf `{5E4E8A7876A50FDC}` samt `m_Size SLOT_1x1` und den ACE-`MultiSlots` wieder her (so bleibt das MedicalKit auch für `MedicalKit_01_USSR.et` vollständig erhalten). Zusätzlich prüft `KDK_MedicalHelper.IsMedicalKitItem` auf `ACE_Medical_MedicalKitInventoryStorageComponent` sowie tragbare `SCR_HealSupportStationComponent`-Items. In `KDK-Arsenal` sind Epinephrin-Einträge nicht in `PPX_InventoryItems_EntityCatalog_US/USSR.conf` enthalten, und die Sanitäter-Loadouts `KDK_US_Medic.et` sowie `KDK_USSR_Medic.et` tragen jeweils das passende `MedicalKit`.
+- **WCS_LoadoutEditor / JXPLoadoutEditor / KDK-Arsenal**: `WCS_LoadoutEditor` überschreibt auf `MedicalKit_01_base.et` die Komponente `{5E4E8A7876A50FDC}` mit `SCR_UniversalInventoryStorageComponent` (`m_Size SLOT_1x1`). Da `KDK-Medical` von beiden Mods abhängt, lädt es danach und stellt `ACE_Medical_MedicalKitInventoryStorageComponent` auf `{5E4E8A7876A50FDC}` samt `m_Size SLOT_1x1` und den ACE-`MultiSlots` wieder her (so bleibt das MedicalKit auch für `MedicalKit_01_USSR.et` vollständig erhalten). Die Sanitäter-Loadouts in KDK-Arsenal enthalten jeweils das passende MedicalKit.
+- **Arsenal**: In den Fraktionen US und UdSSR ergänzt KDK-Medical den von KDK-Core gewählten Gegenstandskatalog um die ACE-Medikamentenliste. Epinephrin, Riechsalz, Metoprolol, Naloxon und Phenylephrin kosten jeweils drei Vorräte.

@@ -1,5 +1,5 @@
 MetaFileClass {
- Name "{A5E3827C546B8210}Configs/EntityCatalog/ACE_InventoryItems_EntityCatalog_Medical.conf"
+ Name "{5EB46557DF2AA24F}Configs/Factions/US.conf"
  Configurations {
   CONFResourceClass PC {
   }

@@ -1,6 +1,5 @@
 modded enum SCR_EConsumableFailReason
 {
-	KDK_MEDICAL_MEDIC_ONLY,
 	KDK_MEDICAL_CPR_REQUIRED
 }
 
@@ -11,12 +10,6 @@ modded class ACE_Medical_ConsumableMedication
 	{
 		if (m_eDeviceType == SCR_EConsumableType.ACE_MEDICAL_EPINEPHRINE_INJECTOR)
 		{
-			if (!KDK_MedicalHelper.IsMedic(user))
-			{
-				failReason = SCR_EConsumableFailReason.KDK_MEDICAL_MEDIC_ONLY;
-				return false;
-			}
-
 			SCR_CharacterDamageManagerComponent manager = SCR_CharacterDamageManagerComponent.Cast(target.FindComponent(SCR_CharacterDamageManagerComponent));
 			if (manager && manager.KDK_NeedsCPR())
 			{
@@ -65,19 +58,10 @@ modded class SCR_MorphineUserAction
 			return false;
 
 		int reason;
-		if (!consumableComponent.GetConsumableEffect().CanApplyEffect(GetOwner(), userCharacter, reason))
+		if (!consumableComponent.GetConsumableEffect().CanApplyEffect(GetOwner(), userCharacter, reason) && reason == SCR_EConsumableFailReason.KDK_MEDICAL_CPR_REQUIRED)
 		{
-			if (reason == SCR_EConsumableFailReason.KDK_MEDICAL_CPR_REQUIRED)
-			{
-				SetCannotPerformReason("#KDK-Medical_FailReason_CprRequired");
-				return false;
-			}
-
-			if (reason == SCR_EConsumableFailReason.KDK_MEDICAL_MEDIC_ONLY)
-			{
-				SetCannotPerformReason("#KDK-Medical_FailReason_MedicOnly");
-				return false;
-			}
+			SetCannotPerformReason("#KDK-Medical_FailReason_CprRequired");
+			return false;
 		}
 
 		return super.CanBePerformedScript(user);

@@ -51,7 +51,7 @@ sealed class KDK_MedicalServerManager
 			s_Instance.Tick();
 	}
 
-	static bool HasFriendlyMedicNearby(IEntity character)
+	static bool HasFriendlyResponderNearby(IEntity character)
 	{
 		if (!character)
 			return false;
@@ -82,10 +82,11 @@ sealed class KDK_MedicalServerManager
 			if (!KDK_MedicalHelper.AreFriendly(character, other))
 				continue;
 
-			if (!KDK_MedicalHelper.IsMedic(other))
+			if (vector.DistanceSq(origin, other.GetOrigin()) > radiusSq)
 				continue;
 
-			if (vector.DistanceSq(origin, other.GetOrigin()) <= radiusSq)
+			array<SCR_ConsumableEffectBase> supplies = {};
+			if (KDK_MedicalHelper.IsMedic(other, supplies) || KDK_MedicalHelper.CanHelpPatient(other, character, supplies))
 				return true;
 		}
 
@@ -116,6 +117,7 @@ sealed class KDK_MedicalServerManager
 		array<bool> isAliveList = {};
 		array<bool> isIncapList = {};
 		array<bool> isMedicList = {};
+		array<ref array<SCR_ConsumableEffectBase>> supplyList = {};
 		array<bool> isCriticalList = {};
 		array<bool> isBleedingList = {};
 
@@ -136,7 +138,9 @@ sealed class KDK_MedicalServerManager
 			ECharacterLifeState lifeState = cc.GetLifeState();
 			bool alive = lifeState == ECharacterLifeState.ALIVE;
 			bool incap = lifeState == ECharacterLifeState.INCAPACITATED;
-			bool medic = alive && KDK_MedicalHelper.IsMedic(ch);
+			array<SCR_ConsumableEffectBase> supplies = {};
+			bool medic = alive && KDK_MedicalHelper.IsMedic(ch, supplies);
+			supplyList.Insert(supplies);
 			bool critical = incap && dm.ACE_Medical_WasSecondChanceGranted();
 			bool bleeding = incap && dm.IsBleeding();
 
@@ -168,14 +172,15 @@ sealed class KDK_MedicalServerManager
 					continue;
 				}
 
-				int nearestDistMeters = FindNearestFriendlyMedicMeters(i, count, chars, isMedicList, radiusSq);
+				bool responderIsMedic;
+				int nearestDistMeters = FindNearestResponderMeters(i, count, chars, isAliveList, isMedicList, supplyList, radiusSq, responderIsMedic);
 				bool isCritical = isCriticalList[i];
 				bool isBeingTreated = damageManagers[i].KDK_IsBeingTreated();
 				int remainingMs = 0;
 				if (nearestDistMeters >= 0)
-					remainingMs = charControllers[i].KDK_GetServerGiveUpRemainingMs();
+					remainingMs = charControllers[i].KDK_GetServerGiveUpRemainingMs(true);
 
-				string syncKey = string.Format("%1|%2|%3|%4", isCritical, nearestDistMeters, isBeingTreated, remainingMs > 0);
+				string syncKey = string.Format("%1|%2|%3|%4|%5", isCritical, nearestDistMeters, responderIsMedic, isBeingTreated, remainingMs > 0);
 				string prevKey;
 				m_mLastUnconsciousSync.Find(pid, prevKey);
 				int lastTick;
@@ -185,7 +190,7 @@ sealed class KDK_MedicalServerManager
 				{
 					m_mLastUnconsciousSync.Set(pid, syncKey);
 					m_mLastUnconsciousTick.Set(pid, nowTick);
-					pc.KDK_SendUnconsciousState(isCritical, nearestDistMeters, isBeingTreated, remainingMs);
+					pc.KDK_SendUnconsciousState(isCritical, nearestDistMeters, responderIsMedic, isBeingTreated, remainingMs);
 				}
 			}
 			else
@@ -216,7 +221,7 @@ sealed class KDK_MedicalServerManager
 		}
 	}
 
-	protected int FindNearestFriendlyMedicMeters(int targetIdx, int count, array<SCR_ChimeraCharacter> chars, array<bool> isMedicList, float radiusSq)
+	protected int FindNearestResponderMeters(int targetIdx, int count, array<SCR_ChimeraCharacter> chars, array<bool> isAliveList, array<bool> isMedicList, array<ref array<SCR_ConsumableEffectBase>> supplyList, float radiusSq, out bool responderIsMedic)
 	{
 		if (radiusSq <= 0)
 			return -1;
@@ -224,11 +229,12 @@ sealed class KDK_MedicalServerManager
 		SCR_ChimeraCharacter target = chars[targetIdx];
 		vector origin = target.GetOrigin();
 		float bestSq = radiusSq + 1.0;
+		responderIsMedic = false;
 		bool found = false;
 
 		for (int j = 0; j < count; j++)
 		{
-			if (j == targetIdx || !isMedicList[j])
+			if (j == targetIdx || !isAliveList[j] || (responderIsMedic && !isMedicList[j]))
 				continue;
 
 			SCR_ChimeraCharacter candidate = chars[j];
@@ -236,8 +242,12 @@ sealed class KDK_MedicalServerManager
 				continue;
 
 			float distSq = vector.DistanceSq(origin, candidate.GetOrigin());
-			if (distSq <= radiusSq && distSq < bestSq)
+			if (distSq > radiusSq || (!isMedicList[j] && !KDK_MedicalHelper.CanHelpPatient(candidate, target, supplyList[j])))
+				continue;
+
+			if (distSq < bestSq || (isMedicList[j] && !responderIsMedic))
 			{
+				responderIsMedic = isMedicList[j];
 				bestSq = distSq;
 				found = true;
 			}
