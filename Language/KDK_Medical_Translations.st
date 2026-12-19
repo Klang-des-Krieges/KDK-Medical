@@ -59,8 +59,8 @@ StringTable {
   }
   CustomStringTableItem "{6A7E4D1C8B2F9508}" {
    Id "KDK-Medical_GiveUpHint"
-   Target_en_us "Hold fire button for %1 s to give up (or ESC → Respawn)"
-   Target_de_de "Feuertaste %1 s halten zum Aufgeben (oder ESC → Respawn)"
+   Target_en_us "Hold fire button for %1 s to give up"
+   Target_de_de "Feuertaste %1 s halten zum Aufgeben"
    Modified 1797600000
    Author "KDK"
    LastChanged "KDK"
