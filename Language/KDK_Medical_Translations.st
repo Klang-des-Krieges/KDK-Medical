@@ -51,16 +51,16 @@ StringTable {
   }
   CustomStringTableItem "{6A7E4D1C8B2F9507}" {
    Id "KDK-Medical_GiveUpLocked"
-   Target_en_us "Give up locked (%1 s)"
-   Target_de_de "Aufgeben gesperrt (%1 s)"
+   Target_en_us "Give up locked (%1s)"
+   Target_de_de "Aufgeben gesperrt (%1s)"
    Modified 1797600000
    Author "KDK"
    LastChanged "KDK"
   }
   CustomStringTableItem "{6A7E4D1C8B2F9508}" {
    Id "KDK-Medical_GiveUpHint"
-   Target_en_us "Hold fire button for %1 s to give up"
-   Target_de_de "Feuertaste %1 s halten zum Aufgeben"
+   Target_en_us "Hold fire button for %1s to give up"
+   Target_de_de "Feuertaste %1s halten zum Aufgeben"
    Modified 1797600000
    Author "KDK"
    LastChanged "KDK"
