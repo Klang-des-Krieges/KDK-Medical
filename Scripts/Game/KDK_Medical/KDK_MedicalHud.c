@@ -3,8 +3,6 @@ sealed class KDK_MedicalHud
 	protected static const ResourceName UNCONSCIOUS_LAYOUT = "{6A7E4D1C8B2F9301}UI/layouts/KDK_Medical_UnconsciousHud.layout";
 	protected static const ResourceName TRIAGE_LAYOUT = "{6A7E4D1C8B2F9302}UI/layouts/KDK_Medical_TriageMarker.layout";
 	protected static const int MAX_TRIAGE_WIDGETS = 12;
-	protected static const float GIVEUP_BAR_WIDTH = 320.0;
-	protected static const float GIVEUP_BAR_HEIGHT = 8.0;
 	protected static const int GIVEUP_COOLDOWN_MS = 2000;
 
 	protected static Widget s_wUnconsciousRoot;
@@ -13,7 +11,8 @@ sealed class KDK_MedicalHud
 	protected static TextWidget s_wTreatmentText;
 	protected static TextWidget s_wGiveUpText;
 	protected static Widget s_wGiveUpBarBg;
-	protected static Widget s_wGiveUpBarFill;
+	protected static ProgressBarWidget s_wGiveUpBarFill;
+	protected static Widget s_wStateAccent;
 
 	protected static ref array<Widget> s_aTriageRoots = {};
 	protected static int s_iLastUpdateTick;
@@ -81,6 +80,7 @@ sealed class KDK_MedicalHud
 		s_wGiveUpText = null;
 		s_wGiveUpBarBg = null;
 		s_wGiveUpBarFill = null;
+		s_wStateAccent = null;
 
 		foreach (Widget w : s_aTriageRoots)
 		{
@@ -107,7 +107,14 @@ sealed class KDK_MedicalHud
 		s_wTreatmentText = TextWidget.Cast(s_wUnconsciousRoot.FindAnyWidget("TreatmentText"));
 		s_wGiveUpText = TextWidget.Cast(s_wUnconsciousRoot.FindAnyWidget("GiveUpText"));
 		s_wGiveUpBarBg = s_wUnconsciousRoot.FindAnyWidget("GiveUpBarBg");
-		s_wGiveUpBarFill = s_wUnconsciousRoot.FindAnyWidget("GiveUpBarFill");
+		s_wGiveUpBarFill = ProgressBarWidget.Cast(s_wUnconsciousRoot.FindAnyWidget("GiveUpBarFill"));
+		s_wStateAccent = s_wUnconsciousRoot.FindAnyWidget("StateAccent");
+		if (s_wGiveUpBarFill)
+		{
+			s_wGiveUpBarFill.SetMin(0);
+			s_wGiveUpBarFill.SetMax(1);
+			s_wGiveUpBarFill.SetCurrent(0);
+		}
 		return true;
 	}
 
@@ -125,6 +132,14 @@ sealed class KDK_MedicalHud
 		s_wUnconsciousRoot.SetVisible(true);
 
 		bool isCritical = KDK_MedicalClientState.IsCritical();
+		if (s_wStateAccent)
+		{
+			if (isCritical)
+				s_wStateAccent.SetColor(Color(0.95, 0.35, 0.30, 1.0));
+			else
+				s_wStateAccent.SetColor(Color(0.76, 0.39, 0.08, 1.0));
+		}
+
 		if (s_wStateText)
 		{
 			if (isCritical)
@@ -195,7 +210,7 @@ sealed class KDK_MedicalHud
 				s_wGiveUpBarBg.SetVisible(true);
 
 			if (s_wGiveUpBarFill)
-				FrameSlot.SetSize(s_wGiveUpBarFill, GIVEUP_BAR_WIDTH * progress, GIVEUP_BAR_HEIGHT);
+				s_wGiveUpBarFill.SetCurrent(progress);
 
 			if (s_fHoldSeconds >= holdDuration && (s_iLastGiveUpSentTick == 0 || System.GetTickCount(s_iLastGiveUpSentTick) >= GIVEUP_COOLDOWN_MS))
 			{

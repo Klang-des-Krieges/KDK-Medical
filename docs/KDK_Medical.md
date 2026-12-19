@@ -61,7 +61,7 @@ Wichtige Standardwerte:
   - Ohne verbündeten Sanitäter im 150-m-Radius ist Aufgeben sofort möglich (`0 ms`).
   - Mit Sanitäter im Radius beträgt die Sperre `15 s` im kritischen Zustand und `30 s` bei normaler Ohnmacht.
 - `SCR_RespawnComponent::RequestPlayerSuicide()` leitet bei `INCAPACITATED` auf den Server-RPC `KDK_RequestGiveUp` auf `SCR_PlayerController` um statt `ForceDeath()` aufzurufen.
-- Das Bewusstlos-HUD (`KDK_Medical_UnconsciousHud.layout`) zeigt den Zustand, den Abstand zum nächsten Sanitäter, den Hinweis „Wird behandelt …“ und nach Ablauf der Sperre den Haltebalken für die Feuertaste (`CharacterFire`, 3 s).
+- Das Bewusstlos-HUD (`KDK_Medical_UnconsciousHud.layout`) zeigt den Zustand, den Abstand zum nächsten Sanitäter, den Hinweis „Wird behandelt …“ und nach Ablauf der Sperre den Haltehinweis für die Feuertaste (`CharacterFire`, 3 s). Der farbige obere Rand unterscheidet kritische Verletzungen (rot) von normaler Ohnmacht (orange). Der native Fortschrittsbalken erscheint beim Halten der Feuertaste und bleibt auf 0–100 % begrenzt.
 - Lokalisierung: Deutsch (`de_de`) und Englisch (`en_us` / Fallback) in `Language/KDK_Medical_Translations.st`.
 
 ## Kompatibilität
