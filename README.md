@@ -25,6 +25,6 @@
 
 ## Aufgeben und Übersicht
 
-- Bei Bewusstlosigkeit zeigt eine Anzeige den Zustand, die Entfernung zum nächsten Sanitäter, eine laufende Behandlung und die Restzeit bis zum Aufgeben.
+- Bei Bewusstlosigkeit zeigt eine kompakte Anzeige den Zustand, die Entfernung zum nächsten Sanitäter, eine laufende Behandlung und die Restzeit bis zum Aufgeben. Sie lässt sich per Maus oder Controller für die aktuelle Ohnmacht ausblenden.
 - Ist kein verbündeter Sanitäter innerhalb von 150 Metern, ist das Aufgeben sofort freigeschaltet. Sonst beträgt die Sperre 15 Sekunden im kritischen Zustand und 30 Sekunden bei normaler Ohnmacht.
 - Nach Ablauf der Sperre beendet das dreisekündige Halten der Feuertaste oder der Respawn im Pausemenü die Ohnmacht. Der Abschuss zählt weiterhin für den ursprünglichen Angreifer.
