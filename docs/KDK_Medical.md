@@ -26,6 +26,7 @@ Wichtige Standardwerte:
 | `criticalTimeoutSeconds` | `300` | Automatischer Tod nach 5 Minuten im kritischen Zustand |
 | `criticalGiveUpDelaySeconds` | `15` | Sperrzeit für Aufgeben im kritischen Zustand |
 | `giveUpHoldSeconds` | `3.0` | Haltezeit der Feuertaste zum Aufgeben |
+| `cprSuccessCheckTimeoutSeconds` | `20.0` | Sekunden zwischen den Erfolgsprüfungen der Reanimation (ACE: 22) |
 | `medicCheckRadiusMeters` | `150.0` | Suchradius für Sanitäter, Helfer und Triage-Marker |
 | `medicTreatmentSpeedMultiplier` | `1.5` | Behandlungsgeschwindigkeit für Sanitäter |
 | `postRevivePenaltyDurationSeconds` | `60.0` | Dauer des Nachwirkungs-Malus nach kritischer Wiederbelebung |

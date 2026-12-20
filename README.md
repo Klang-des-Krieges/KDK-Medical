@@ -16,6 +16,7 @@
 - Als Sanitäter gilt jeder Spieler, der ein MedicalKit bei sich trägt. Die Gruppenrolle spielt keine Rolle.
 - Das MedicalKit belegt einen Inventarplatz und heilt überall bis 100 Prozent.
 - Bei einer Zweiten Chance kommt es zum Herzstillstand. Helfer können den Kreislauf durch Herz-Lungen-Wiederbelebung wiederherstellen. Danach kann der Patient von selbst zu Bewusstsein kommen.
+- Die Herz-Lungen-Wiederbelebung prüft den Erfolg alle 20 Sekunden.
 - Puls und Blutdruck können am Patienten überprüft werden.
 - Alle Spieler können Medikamente im Arsenal beziehen und verabreichen.
 - Sanitäter wenden Verbände, Tourniquets, Kochsalzlösung, Epinephrin und das MedicalKit mit anderthalbfacher Geschwindigkeit an.

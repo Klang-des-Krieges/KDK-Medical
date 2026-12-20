@@ -30,6 +30,7 @@ sealed class KDK_MedicalConfigData
 	int criticalTimeoutSeconds = 300;
 	int criticalGiveUpDelaySeconds = 15;
 	float giveUpHoldSeconds = 3.0;
+	float cprSuccessCheckTimeoutSeconds = 20.0;
 	float medicCheckRadiusMeters = 150.0;
 	float medicTreatmentSpeedMultiplier = 1.5;
 	float postRevivePenaltyDurationSeconds = 60.0;
@@ -81,6 +82,9 @@ sealed class KDK_MedicalConfigData
 
 		if (giveUpHoldSeconds < 0.5)
 			giveUpHoldSeconds = 0.5;
+
+		if (cprSuccessCheckTimeoutSeconds < 1.0)
+			cprSuccessCheckTimeoutSeconds = 1.0;
 
 		if (medicCheckRadiusMeters < 0)
 			medicCheckRadiusMeters = 0;
@@ -199,6 +203,7 @@ sealed class KDK_MedicalConfig
 		context.ReadValue("criticalTimeoutSeconds", s_Data.criticalTimeoutSeconds);
 		context.ReadValue("criticalGiveUpDelaySeconds", s_Data.criticalGiveUpDelaySeconds);
 		context.ReadValue("giveUpHoldSeconds", s_Data.giveUpHoldSeconds);
+		context.ReadValue("cprSuccessCheckTimeoutSeconds", s_Data.cprSuccessCheckTimeoutSeconds);
 		context.ReadValue("medicCheckRadiusMeters", s_Data.medicCheckRadiusMeters);
 		context.ReadValue("medicTreatmentSpeedMultiplier", s_Data.medicTreatmentSpeedMultiplier);
 		context.ReadValue("postRevivePenaltyDurationSeconds", s_Data.postRevivePenaltyDurationSeconds);
@@ -247,6 +252,7 @@ sealed class KDK_MedicalConfig
 		context.WriteValue("criticalTimeoutSeconds", s_Data.criticalTimeoutSeconds);
 		context.WriteValue("criticalGiveUpDelaySeconds", s_Data.criticalGiveUpDelaySeconds);
 		context.WriteValue("giveUpHoldSeconds", s_Data.giveUpHoldSeconds);
+		context.WriteValue("cprSuccessCheckTimeoutSeconds", s_Data.cprSuccessCheckTimeoutSeconds);
 		context.WriteValue("medicCheckRadiusMeters", s_Data.medicCheckRadiusMeters);
 		context.WriteValue("medicTreatmentSpeedMultiplier", s_Data.medicTreatmentSpeedMultiplier);
 		context.WriteValue("postRevivePenaltyDurationSeconds", s_Data.postRevivePenaltyDurationSeconds);
@@ -290,15 +296,25 @@ sealed class KDK_MedicalConfig
 
 		ACE_SettingsHelper.SetModSettings(settings);
 
+		ACE_Medical_Circulation_Settings circulationSettings = ACE_SettingsHelperT<ACE_Medical_Circulation_Settings>.GetModSettings();
+		if (circulationSettings)
+		{
+			circulationSettings.m_fCPRSuccessCheckTimeoutS = data.cprSuccessCheckTimeoutSeconds;
+			ACE_SettingsHelper.SetModSettings(circulationSettings);
+		}
+		else if (!s_bAceApplied)
+			Log("ACE Medical Circulation Einstellungen nicht gefunden - Reanimations-Intervall bleibt unveraendert", true);
+
 		if (!s_bAceApplied)
 		{
 			s_bAceApplied = true;
-			Log(string.Format("ACE Medical Einstellungen angewendet: Schmerz=%1, Muell=%2, SecondChance(Kopf=%3, Brust=%4, Bauch=%5)",
+			Log(string.Format("ACE Medical Einstellungen angewendet: Schmerz=%1, Muell=%2, SecondChance(Kopf=%3, Brust=%4, Bauch=%5), Reanimationspruefung=%6 s",
 				data.painScreenEffectType,
 				data.litterEnabled,
 				data.secondChanceOnHead,
 				data.secondChanceOnChest,
-				data.secondChanceOnAbdomen));
+				data.secondChanceOnAbdomen,
+				data.cprSuccessCheckTimeoutSeconds));
 		}
 	}
 
