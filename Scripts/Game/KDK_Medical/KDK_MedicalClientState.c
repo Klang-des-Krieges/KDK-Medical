@@ -51,6 +51,11 @@ sealed class KDK_MedicalClientState
 		return s_bIsCritical;
 	}
 
+	static bool IsLocalCritical()
+	{
+		return s_bHasUnconsciousSync && s_bIsCritical;
+	}
+
 	static int GetNearestResponderDistanceMeters()
 	{
 		return s_iNearestResponderDistMeters;
@@ -73,10 +78,7 @@ sealed class KDK_MedicalClientState
 
 	static int GetCurrentLockDurationMs()
 	{
-		if (s_bIsCritical)
-			return KDK_MedicalConfig.GetCriticalGiveUpDelaySeconds() * 1000;
-
-		return KDK_MedicalConfig.GetNormalGiveUpDelaySeconds() * 1000;
+		return KDK_MedicalConfig.GetCriticalGiveUpDelaySeconds() * 1000;
 	}
 
 	static int GetRemainingGiveUpMs()

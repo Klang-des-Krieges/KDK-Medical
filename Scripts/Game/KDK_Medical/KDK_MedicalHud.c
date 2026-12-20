@@ -54,7 +54,7 @@ sealed class KDK_MedicalHud
 		}
 
 		ECharacterLifeState lifeState = controller.GetLifeState();
-		if (lifeState == ECharacterLifeState.INCAPACITATED)
+		if (lifeState == ECharacterLifeState.INCAPACITATED && KDK_MedicalClientState.IsLocalCritical())
 		{
 			if (s_UnconsciousCharacter != localChar)
 			{

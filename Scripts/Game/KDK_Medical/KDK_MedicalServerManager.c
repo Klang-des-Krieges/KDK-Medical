@@ -163,15 +163,15 @@ sealed class KDK_MedicalServerManager
 			SCR_PlayerController pc = controllers[i];
 			int pid = pc.GetPlayerId();
 
-			if (isIncapList[i])
+			if (isIncapList[i] && damageManagers[i].KDK_IsCriticalTimedOut())
 			{
-				if (damageManagers[i].KDK_IsCriticalTimedOut())
-				{
-					KDK_MedicalConfig.Log(string.Format("Spieler %1 kritisch abgelaufen (Timeout)", pid));
-					KDK_MedicalHelper.KillWithOriginalInstigator(damageManagers[i]);
-					continue;
-				}
+				KDK_MedicalConfig.Log(string.Format("Spieler %1 kritisch abgelaufen (Timeout)", pid));
+				KDK_MedicalHelper.KillWithOriginalInstigator(damageManagers[i]);
+				continue;
+			}
 
+			if (isIncapList[i] && isCriticalList[i])
+			{
 				bool responderIsMedic;
 				int nearestDistMeters = FindNearestResponderMeters(i, count, chars, isAliveList, isMedicList, supplyList, radiusSq, responderIsMedic);
 				bool isCritical = isCriticalList[i];
