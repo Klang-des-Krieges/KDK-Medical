@@ -16,7 +16,6 @@ sealed class KDK_MedicalHud
 	protected static TextWidget s_wDismissHint;
 	protected static SCR_ChimeraCharacter s_UnconsciousCharacter;
 	protected static bool s_bHudHidden;
-	protected static bool s_bGamepadReady;
 
 	protected static ref array<Widget> s_aTriageRoots = {};
 	protected static int s_iLastUpdateTick;
@@ -135,7 +134,6 @@ sealed class KDK_MedicalHud
 	{
 		s_UnconsciousCharacter = null;
 		s_bHudHidden = false;
-		s_bGamepadReady = false;
 		if (s_wUnconsciousRoot)
 			s_wUnconsciousRoot.SetVisible(false);
 	}
@@ -152,21 +150,9 @@ sealed class KDK_MedicalHud
 		if (!menuOpen && inputManager)
 		{
 			bool gamepad = inputManager.GetLastUsedInputDevice() == EInputDeviceType.GAMEPAD;
-			if (gamepad)
-			{
-				inputManager.ActivateAction("MenuSelect");
-				bool pressed = inputManager.GetActionTriggered("MenuSelect");
-				if (pressed && s_bGamepadReady)
-					s_bHudHidden = !s_bHudHidden;
-				s_bGamepadReady = !pressed;
-			}
-			else
-			{
-				inputManager.ActivateContext("KDK_MedicalHudContext");
-				if (inputManager.GetActionTriggered("KDK_MedicalDismissHud"))
-					s_bHudHidden = !s_bHudHidden;
-				s_bGamepadReady = false;
-			}
+			inputManager.ActivateContext("KDK_MedicalHudContext");
+			if (inputManager.GetActionTriggered("KDK_MedicalDismissHud"))
+				s_bHudHidden = !s_bHudHidden;
 			if (s_wDismissHint)
 			{
 				if (gamepad)
@@ -175,8 +161,6 @@ sealed class KDK_MedicalHud
 					s_wDismissHint.SetText(WidgetManager.Translate("#KDK-Medical_DismissHintKeyboard"));
 			}
 		}
-		else
-			s_bGamepadReady = false;
 
 		s_wUnconsciousRoot.SetVisible(!menuOpen && !s_bHudHidden);
 		if (s_wStateAccent)
