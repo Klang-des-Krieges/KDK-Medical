@@ -51,7 +51,7 @@ Wichtige Standardwerte:
 ## Sanitäter-Rolle, Triage und Nachwirkung
 
 - **Sanitäter-Prüfung** (`KDK_MedicalHelper.c`): Als Sanitäter gilt, wer ein MedicalKit im Inventar oder in der Hand trägt. Neben Gegenständen mit `ACE_Medical_MedicalKitInventoryStorageComponent` zählen auch die beiden Standard-MedicalKits der USA und der UdSSR, falls die ACE-Komponente fehlt. `SCR_EGroupRole.MEDIC` wird ignoriert.
-- Alle Spieler können die Medikamente im Arsenal beziehen und anwenden. Bei Herzstillstand ist vor der Epinephringabe eine Reanimation nötig.
+- Alle Spieler können die Medikamente im Arsenal beziehen und anwenden. Epinephrin kann auch bei Herzstillstand verabreicht werden und beschleunigt die Erfolgsprüfung der Reanimation um bis zu 50 Prozent.
 - **Behandlungsgeschwindigkeit**: Sanitäter behandeln mit Faktor `1.5` bei Verbänden, Tourniquets, Kochsalzlösung, Epinephrin und `SCR_HealSupportStationAction`.
 - **Triage-Marker** (`KDK_MedicalHud.c`): Lebende Sanitäter sehen bis zu 12 kritisch verletzte Verbündete innerhalb von 150 m als dezente 3D-Markierung (rot = blutend, gelb = stabilisiert). Es gibt keine Kartenmarker und keine XP-/Leaderboard-Belohnungen.
 - **Nachwirkungs-Malus** (`KDK_MedicalPostRevive.c`): Nach einem Second-Chance-Revive bleiben für 60 s Schmerzen (Schmerz-HitZone auf max. 0,30 skaliert) und ein erhöhter Ausdauerverbrauch aktiv. Wendet ein Sanitäter anschließend Morphin und das MedicalKit an, endet der Malus sofort.
