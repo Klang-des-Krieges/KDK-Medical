@@ -9,14 +9,6 @@ StringTable {
    Author "KDK"
    LastChanged "KDK"
   }
-  CustomStringTableItem "{6A7E4D1C8B2F9502}" {
-   Id "KDK-Medical_State_Unconscious"
-   Target_en_us "Unconscious — recovering"
-   Target_de_de "Bewusstlos — Erholung läuft"
-   Modified 1797600000
-   Author "KDK"
-   LastChanged "KDK"
-  }
   CustomStringTableItem "{6A7E4D1C8B2F9503}" {
    Id "KDK-Medical_State_Critical"
    Target_en_us "Critically injured"

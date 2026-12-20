@@ -180,27 +180,13 @@ sealed class KDK_MedicalHud
 		else
 			s_bDismissReady = false;
 
-		bool isCritical = KDK_MedicalClientState.IsCritical();
 		if (s_wStateAccent)
-		{
-			if (isCritical)
-				s_wStateAccent.SetColor(Color(0.95, 0.35, 0.30, 1.0));
-			else
-				s_wStateAccent.SetColor(Color(0.76, 0.39, 0.08, 1.0));
-		}
+			s_wStateAccent.SetColor(Color(0.95, 0.35, 0.30, 1.0));
 
 		if (s_wStateText)
 		{
-			if (isCritical)
-			{
-				s_wStateText.SetText(WidgetManager.Translate("#KDK-Medical_State_Critical"));
-				s_wStateText.SetColor(Color(0.95, 0.35, 0.30, 1.0));
-			}
-			else
-			{
-				s_wStateText.SetText(WidgetManager.Translate("#KDK-Medical_State_Unconscious"));
-				s_wStateText.SetColor(Color(1.0, 1.0, 1.0, 1.0));
-			}
+			s_wStateText.SetText(WidgetManager.Translate("#KDK-Medical_State_Critical"));
+			s_wStateText.SetColor(Color(0.95, 0.35, 0.30, 1.0));
 		}
 
 		if (s_wMedicText)

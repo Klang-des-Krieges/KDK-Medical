@@ -37,7 +37,7 @@ FrameWidgetClass {
         HorizontalAlign 3
         VerticalAlign 3
        }
-       Color 0.76 0.39 0.08 1
+       Color 0.95 0.35 0.3 1
       }
      }
     }
@@ -57,7 +57,7 @@ FrameWidgetClass {
         SizeMode Auto
        }
        Color 1 1 1 1
-       Text "#KDK-Medical_State_Unconscious"
+       Text "#KDK-Medical_State_Critical"
        "Font Size" 18
        "Min Font Size" 16
        "Horizontal Alignment" Left
