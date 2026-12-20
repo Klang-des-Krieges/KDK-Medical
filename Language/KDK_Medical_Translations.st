@@ -1,26 +1,10 @@
 StringTable {
  ItemClassName "CustomStringTableItem"
  Items {
-  CustomStringTableItem "{6A7E4D1C8B2F95F0}" {
-   Id "KDK-Medical_FailReason_CprRequired"
-   Target_en_us "CPR required"
-   Target_de_de "Herz-Lungen-Wiederbelebung erforderlich"
-   Modified 1797600000
-   Author "KDK"
-   LastChanged "KDK"
-  }
   CustomStringTableItem "{6A7E4D1C8B2F95F7}" {
    Id "KDK-Medical_HelperDistance"
    Target_en_us "Nearest helper: %1 m"
    Target_de_de "Nächster Helfer: %1 m"
-   Modified 1797600000
-   Author "KDK"
-   LastChanged "KDK"
-  }
-  CustomStringTableItem "{6A7E4D1C8B2F9502}" {
-   Id "KDK-Medical_State_Unconscious"
-   Target_en_us "Unconscious — recovering"
-   Target_de_de "Bewusstlos — Erholung läuft"
    Modified 1797600000
    Author "KDK"
    LastChanged "KDK"
@@ -59,16 +43,16 @@ StringTable {
   }
   CustomStringTableItem "{6A7E4D1C8B2F9507}" {
    Id "KDK-Medical_GiveUpLocked"
-   Target_en_us "Give up locked (%1s)"
-   Target_de_de "Aufgeben gesperrt (%1s)"
+   Target_en_us "Give up in %1s"
+   Target_de_de "Aufgeben in %1s möglich"
    Modified 1797600000
    Author "KDK"
    LastChanged "KDK"
   }
   CustomStringTableItem "{6A7E4D1C8B2F9508}" {
    Id "KDK-Medical_GiveUpHint"
-   Target_en_us "Hold fire button for %1s to give up"
-   Target_de_de "Feuertaste %1s halten zum Aufgeben"
+   Target_en_us "Give up available: hold fire %1s"
+   Target_de_de "Aufgeben möglich: Feuertaste %1s halten"
    Modified 1797600000
    Author "KDK"
    LastChanged "KDK"
@@ -85,6 +69,22 @@ StringTable {
    Id "KDK-Medical_TriageDistance"
    Target_en_us "%1 m"
    Target_de_de "%1 m"
+   Modified 1797600000
+   Author "KDK"
+   LastChanged "KDK"
+  }
+  CustomStringTableItem "{6A7E4D1C8B2F950B}" {
+   Id "KDK-Medical_DismissHintGamepad"
+   Target_en_us "A: hide"
+   Target_de_de "A: Ausblenden"
+   Modified 1797600000
+   Author "KDK"
+   LastChanged "KDK"
+  }
+  CustomStringTableItem "{6A7E4D1C8B2F950C}" {
+   Id "KDK-Medical_DismissHintKeyboard"
+   Target_en_us "Space: hide"
+   Target_de_de "Leertaste: Ausblenden"
    Modified 1797600000
    Author "KDK"
    LastChanged "KDK"

@@ -16,6 +16,7 @@
 - Als Sanitäter gilt jeder Spieler, der ein MedicalKit bei sich trägt. Die Gruppenrolle spielt keine Rolle.
 - Das MedicalKit belegt einen Inventarplatz und heilt überall bis 100 Prozent.
 - Bei einer Zweiten Chance kommt es zum Herzstillstand. Helfer können den Kreislauf durch Herz-Lungen-Wiederbelebung wiederherstellen. Danach kann der Patient von selbst zu Bewusstsein kommen.
+- Die Herz-Lungen-Wiederbelebung prüft den Erfolg alle 20 Sekunden.
 - Puls und Blutdruck können am Patienten überprüft werden.
 - Alle Spieler können Medikamente im Arsenal beziehen und verabreichen.
 - Sanitäter wenden Verbände, Tourniquets, Kochsalzlösung, Epinephrin und das MedicalKit mit anderthalbfacher Geschwindigkeit an.
@@ -25,6 +26,7 @@
 
 ## Aufgeben und Übersicht
 
-- Bei Bewusstlosigkeit zeigt eine kompakte Anzeige den Zustand, die Entfernung zum nächsten verbündeten Sanitäter oder, falls keiner in Reichweite ist, zum nächsten Helfer mit passenden Vorräten, eine laufende Behandlung und die Restzeit bis zum Aufgeben. Die Anzeige lässt sich per Maus oder Controller für die aktuelle Ohnmacht ausblenden.
-- Ist weder ein verbündeter Sanitäter noch ein Helfer mit passenden Vorräten innerhalb von 150 Metern, ist das Aufgeben sofort freigeschaltet. Sonst beträgt die Sperre 15 Sekunden im kritischen Zustand und 30 Sekunden bei normaler Ohnmacht.
-- Nach Ablauf der Sperre beendet das dreisekündige Halten der Feuertaste oder der Respawn im Pausemenü die Ohnmacht. Der Abschuss zählt weiterhin für den ursprünglichen Angreifer.
+- Im kritischen Zustand (Zweite Chance) zeigt eine kompakte Anzeige den Zustand, die Entfernung zum nächsten verbündeten Sanitäter oder, falls keiner in Reichweite ist, zum nächsten Helfer mit passenden Vorräten, eine laufende Behandlung und die Restzeit bis zum Aufgeben. Die Anzeige sitzt über dem Kompass, hebt hervor, wann das Aufgeben möglich ist, und lässt sich per Leertaste oder Controller für die aktuelle Ohnmacht ausblenden.
+- Ist weder ein verbündeter Sanitäter noch ein Helfer mit passenden Vorräten innerhalb von 150 Metern, ist das Aufgeben sofort freigeschaltet. Sonst beträgt die Sperre 15 Sekunden. Das gilt nur im kritischen Zustand.
+- Bei normaler Ohnmacht zeigt KDK-Medical keine Anzeige und kein Aufgeben per Feuertaste. Der Respawn im Pausemenü ist wie in KDK-Core 30 Sekunden nach dem Niederschlag freigeschaltet.
+- Im kritischen Zustand beendet nach Ablauf der Sperre das dreisekündige Halten der Feuertaste oder der Respawn im Pausemenü die Ohnmacht. Der Abschuss zählt dabei für den ursprünglichen Angreifer.

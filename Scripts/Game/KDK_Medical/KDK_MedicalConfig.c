@@ -29,8 +29,8 @@ sealed class KDK_MedicalConfigData
 
 	int criticalTimeoutSeconds = 300;
 	int criticalGiveUpDelaySeconds = 15;
-	int normalGiveUpDelaySeconds = 30;
 	float giveUpHoldSeconds = 3.0;
+	float cprSuccessCheckTimeoutSeconds = 20.0;
 	float medicCheckRadiusMeters = 150.0;
 	float medicTreatmentSpeedMultiplier = 1.5;
 	float postRevivePenaltyDurationSeconds = 60.0;
@@ -80,11 +80,11 @@ sealed class KDK_MedicalConfigData
 		if (criticalGiveUpDelaySeconds < 0)
 			criticalGiveUpDelaySeconds = 0;
 
-		if (normalGiveUpDelaySeconds < 0)
-			normalGiveUpDelaySeconds = 0;
-
 		if (giveUpHoldSeconds < 0.5)
 			giveUpHoldSeconds = 0.5;
+
+		if (cprSuccessCheckTimeoutSeconds < 1.0)
+			cprSuccessCheckTimeoutSeconds = 1.0;
 
 		if (medicCheckRadiusMeters < 0)
 			medicCheckRadiusMeters = 0;
@@ -128,7 +128,6 @@ sealed class KDK_MedicalConfig
 	protected static bool s_bAceApplied;
 	protected static bool s_bClientSynced;
 	protected static int s_iClientCriticalGiveUpDelaySeconds = 15;
-	protected static int s_iClientNormalGiveUpDelaySeconds = 30;
 	protected static float s_fClientGiveUpHoldSeconds = 3.0;
 	protected static float s_fClientMedicCheckRadiusMeters = 150.0;
 	protected static float s_fClientMedicTreatmentSpeedMultiplier = 1.5;
@@ -203,8 +202,8 @@ sealed class KDK_MedicalConfig
 		context.ReadValue("overkillCollisionEnabled", s_Data.overkillCollisionEnabled);
 		context.ReadValue("criticalTimeoutSeconds", s_Data.criticalTimeoutSeconds);
 		context.ReadValue("criticalGiveUpDelaySeconds", s_Data.criticalGiveUpDelaySeconds);
-		context.ReadValue("normalGiveUpDelaySeconds", s_Data.normalGiveUpDelaySeconds);
 		context.ReadValue("giveUpHoldSeconds", s_Data.giveUpHoldSeconds);
+		context.ReadValue("cprSuccessCheckTimeoutSeconds", s_Data.cprSuccessCheckTimeoutSeconds);
 		context.ReadValue("medicCheckRadiusMeters", s_Data.medicCheckRadiusMeters);
 		context.ReadValue("medicTreatmentSpeedMultiplier", s_Data.medicTreatmentSpeedMultiplier);
 		context.ReadValue("postRevivePenaltyDurationSeconds", s_Data.postRevivePenaltyDurationSeconds);
@@ -212,12 +211,11 @@ sealed class KDK_MedicalConfig
 		context.ReadValue("postReviveInitialStaminaCap", s_Data.postReviveInitialStaminaCap);
 
 		s_Data.Validate();
-		Log(string.Format("Config geladen: KO-Regen=%1, Overkill=%2, Sanitaeter-Radius=%3 m, Sperren=%4/%5 s",
+		Log(string.Format("Config geladen: KO-Regen=%1, Overkill=%2, Sanitaeter-Radius=%3 m, Sperre=%4 s",
 			s_Data.defaultResilienceRegenScale,
 			s_Data.overkillDamageThreshold,
 			s_Data.medicCheckRadiusMeters,
-			s_Data.criticalGiveUpDelaySeconds,
-			s_Data.normalGiveUpDelaySeconds));
+			s_Data.criticalGiveUpDelaySeconds));
 	}
 
 	protected static void Save()
@@ -253,8 +251,8 @@ sealed class KDK_MedicalConfig
 		context.WriteValue("overkillCollisionEnabled", s_Data.overkillCollisionEnabled);
 		context.WriteValue("criticalTimeoutSeconds", s_Data.criticalTimeoutSeconds);
 		context.WriteValue("criticalGiveUpDelaySeconds", s_Data.criticalGiveUpDelaySeconds);
-		context.WriteValue("normalGiveUpDelaySeconds", s_Data.normalGiveUpDelaySeconds);
 		context.WriteValue("giveUpHoldSeconds", s_Data.giveUpHoldSeconds);
+		context.WriteValue("cprSuccessCheckTimeoutSeconds", s_Data.cprSuccessCheckTimeoutSeconds);
 		context.WriteValue("medicCheckRadiusMeters", s_Data.medicCheckRadiusMeters);
 		context.WriteValue("medicTreatmentSpeedMultiplier", s_Data.medicTreatmentSpeedMultiplier);
 		context.WriteValue("postRevivePenaltyDurationSeconds", s_Data.postRevivePenaltyDurationSeconds);
@@ -298,23 +296,32 @@ sealed class KDK_MedicalConfig
 
 		ACE_SettingsHelper.SetModSettings(settings);
 
+		ACE_Medical_Circulation_Settings circulationSettings = ACE_SettingsHelperT<ACE_Medical_Circulation_Settings>.GetModSettings();
+		if (circulationSettings)
+		{
+			circulationSettings.m_fCPRSuccessCheckTimeoutS = data.cprSuccessCheckTimeoutSeconds;
+			ACE_SettingsHelper.SetModSettings(circulationSettings);
+		}
+		else if (!s_bAceApplied)
+			Log("ACE Medical Circulation Einstellungen nicht gefunden - Reanimations-Intervall bleibt unveraendert", true);
+
 		if (!s_bAceApplied)
 		{
 			s_bAceApplied = true;
-			Log(string.Format("ACE Medical Einstellungen angewendet: Schmerz=%1, Muell=%2, SecondChance(Kopf=%3, Brust=%4, Bauch=%5)",
+			Log(string.Format("ACE Medical Einstellungen angewendet: Schmerz=%1, Muell=%2, SecondChance(Kopf=%3, Brust=%4, Bauch=%5), Reanimationspruefung=%6 s",
 				data.painScreenEffectType,
 				data.litterEnabled,
 				data.secondChanceOnHead,
 				data.secondChanceOnChest,
-				data.secondChanceOnAbdomen));
+				data.secondChanceOnAbdomen,
+				data.cprSuccessCheckTimeoutSeconds));
 		}
 	}
 
-	static void ApplyClientSync(int criticalDelay, int normalDelay, float holdSeconds, float medicRadius, float medicSpeed, int painEffectType, float staminaMult, float staminaCap)
+	static void ApplyClientSync(int criticalDelay, float holdSeconds, float medicRadius, float medicSpeed, int painEffectType, float staminaMult, float staminaCap)
 	{
 		s_bClientSynced = true;
 		s_iClientCriticalGiveUpDelaySeconds = criticalDelay;
-		s_iClientNormalGiveUpDelaySeconds = normalDelay;
 		s_fClientGiveUpHoldSeconds = holdSeconds;
 		s_fClientMedicCheckRadiusMeters = medicRadius;
 		s_fClientMedicTreatmentSpeedMultiplier = medicSpeed;
@@ -329,14 +336,6 @@ sealed class KDK_MedicalConfig
 			return Get().criticalGiveUpDelaySeconds;
 
 		return s_iClientCriticalGiveUpDelaySeconds;
-	}
-
-	static int GetNormalGiveUpDelaySeconds()
-	{
-		if (Replication.IsServer())
-			return Get().normalGiveUpDelaySeconds;
-
-		return s_iClientNormalGiveUpDelaySeconds;
 	}
 
 	static float GetGiveUpHoldSeconds()

@@ -4,15 +4,15 @@ FrameWidgetClass {
   OverlayWidgetClass "{6A7E4D1C8B2F9311}" {
    Name "Panel"
    Slot FrameWidgetSlot "{6A7E4D1C8B2F9312}" {
-    Anchor 0.5 0.84 0.5 0.84
+    Anchor 0.5 1 0.5 1
     PositionX -190
     OffsetLeft -190
-    PositionY -54
-    OffsetTop -54
+    PositionY -308
+    OffsetTop -308
     SizeX 380
     OffsetRight -190
-    SizeY 108
-    OffsetBottom -54
+    SizeY 136
+    OffsetBottom 172
    }
    {
     PanelWidgetClass "{6A7E4D1C8B2F9313}" {
@@ -37,7 +37,7 @@ FrameWidgetClass {
         HorizontalAlign 3
         VerticalAlign 3
        }
-       Color 0.76 0.39 0.08 1
+       Color 0.95 0.35 0.3 1
       }
      }
     }
@@ -46,7 +46,7 @@ FrameWidgetClass {
      Slot OverlayWidgetSlot "{6A7E4D1C8B2F9316}" {
       HorizontalAlign 3
       VerticalAlign 1
-      Padding 8 5 30 5
+      Padding 8 5 8 5
      }
      {
       TextWidgetClass "{6A7E4D1C8B2F9317}" : "{0D7FF083FDE39877}UI/layouts/WidgetLibrary/TextWidgets/Text_Heading4.layout" {
@@ -57,36 +57,9 @@ FrameWidgetClass {
         SizeMode Auto
        }
        Color 1 1 1 1
-       Text "#KDK-Medical_State_Unconscious"
+       Text "#KDK-Medical_State_Critical"
        "Font Size" 18
        "Min Font Size" 16
-       "Horizontal Alignment" Left
-      }
-      TextWidgetClass "{6A7E4D1C8B2F9319}" : "{0D7FF083FDE39877}UI/layouts/WidgetLibrary/TextWidgets/Text_Heading4.layout" {
-       Name "MedicText"
-       Slot LayoutSlot "{6A7E4D1C8B2F931A}" {
-        HorizontalAlign 0
-        Padding 0 0 0 1
-        SizeMode Auto
-       }
-       Color 0.85 0.88 0.92 1
-       Text "#KDK-Medical_NoMedicNearby"
-       "Font Size" 16
-       "Min Font Size" 14
-       "Horizontal Alignment" Left
-      }
-      TextWidgetClass "{6A7E4D1C8B2F931B}" : "{0D7FF083FDE39877}UI/layouts/WidgetLibrary/TextWidgets/Text_Heading4.layout" {
-       Name "TreatmentText"
-       Slot LayoutSlot "{6A7E4D1C8B2F931C}" {
-        HorizontalAlign 0
-        Padding 0 0 0 1
-        SizeMode Auto
-       }
-       "Is Visible" 0
-       Color 0.35 0.9 0.55 1
-       Text "#KDK-Medical_BeingTreated"
-       "Font Size" 16
-       "Min Font Size" 14
        "Horizontal Alignment" Left
       }
       TextWidgetClass "{6A7E4D1C8B2F931D}" : "{0D7FF083FDE39877}UI/layouts/WidgetLibrary/TextWidgets/Text_Heading4.layout" {
@@ -98,8 +71,8 @@ FrameWidgetClass {
        }
        Color 0.92 0.92 0.92 1
        Text "#KDK-Medical_GiveUpHint"
-       "Font Size" 15
-       "Min Font Size" 14
+       "Font Size" 17
+       "Min Font Size" 15
        "Horizontal Alignment" Left
       }
       SizeLayoutWidgetClass "{6A7E4D1C8B2F931F}" {
@@ -128,43 +101,45 @@ FrameWidgetClass {
         }
        }
       }
-     }
-    }
-    ButtonWidgetClass "{6A7E4D1C8B2F932B}" {
-     Name "DismissButton"
-     Slot OverlayWidgetSlot "{6A7E4D1C8B2F932C}" {
-      HorizontalAlign 2
-      VerticalAlign 0
-      Padding 0 5 5 0
-     }
-     Color 0 0 0 0
-     "no focus" 1
-     components {
-      KDK_MedicalDismissButton "{6A7E4D1C8B2F932D}" {
+      TextWidgetClass "{6A7E4D1C8B2F9319}" : "{0D7FF083FDE39877}UI/layouts/WidgetLibrary/TextWidgets/Text_Heading4.layout" {
+       Name "MedicText"
+       Slot LayoutSlot "{6A7E4D1C8B2F931A}" {
+        HorizontalAlign 0
+        Padding 0 0 0 1
+        SizeMode Auto
+       }
+       Color 0.85 0.88 0.92 1
+       Text "#KDK-Medical_NoMedicNearby"
+       "Font Size" 16
+       "Min Font Size" 14
+       "Horizontal Alignment" Left
       }
-     }
-     {
-      SizeLayoutWidgetClass "{6A7E4D1C8B2F932E}" {
-       Slot ButtonWidgetSlot "{6A7E4D1C8B2F932F}" {
+      TextWidgetClass "{6A7E4D1C8B2F931B}" : "{0D7FF083FDE39877}UI/layouts/WidgetLibrary/TextWidgets/Text_Heading4.layout" {
+       Name "TreatmentText"
+       Slot LayoutSlot "{6A7E4D1C8B2F931C}" {
+        HorizontalAlign 0
+        Padding 0 0 0 1
+        SizeMode Auto
        }
-       AllowWidthOverride 1
-       WidthOverride 22
-       AllowHeightOverride 1
-       HeightOverride 22
-       {
-        TextWidgetClass "{6A7E4D1C8B2F9330}" : "{0D7FF083FDE39877}UI/layouts/WidgetLibrary/TextWidgets/Text_Heading4.layout" {
-         Name "DismissText"
-         Slot AlignableSlot "{6A7E4D1C8B2F9331}" {
-          HorizontalAlign 3
-          VerticalAlign 3
-         }
-         Text "×"
-         "Font Size" 20
-         "Min Font Size" 18
-         "Horizontal Alignment" Center
-         "Vertical Alignment" Center
-        }
+       "Is Visible" 0
+       Color 0.35 0.9 0.55 1
+       Text "#KDK-Medical_BeingTreated"
+       "Font Size" 16
+       "Min Font Size" 14
+       "Horizontal Alignment" Left
+      }
+      TextWidgetClass "{6A7E4D1C8B2F933A}" : "{0D7FF083FDE39877}UI/layouts/WidgetLibrary/TextWidgets/Text_Heading4.layout" {
+       Name "DismissHint"
+       Slot LayoutSlot "{6A7E4D1C8B2F933B}" {
+        HorizontalAlign 0
+        Padding 0 3 0 0
+        SizeMode Auto
        }
+       Color 0.65 0.67 0.7 0.75
+       Text "#KDK-Medical_DismissHintKeyboard"
+       "Font Size" 13
+       "Min Font Size" 12
+       "Horizontal Alignment" Left
       }
      }
     }

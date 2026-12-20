@@ -68,7 +68,7 @@ modded class SCR_CharacterControllerComponent
 		if (!KDK_IsLocalPlayerCharacter())
 			return baseRemaining;
 
-		if (KDK_MedicalClientState.HasUnconsciousSync())
+		if (KDK_MedicalClientState.IsLocalCritical())
 		{
 			if (!KDK_MedicalClientState.HasFriendlyResponderNearby())
 				return 0;
@@ -81,10 +81,20 @@ modded class SCR_CharacterControllerComponent
 			return remaining;
 		}
 
-		if (Replication.IsServer() && !KDK_MedicalServerManager.HasFriendlyResponderNearby(GetOwner()))
+		if (Replication.IsServer() && KDK_IsServerCritical() && !KDK_MedicalServerManager.HasFriendlyResponderNearby(GetOwner()))
 			return 0;
 
 		return baseRemaining;
+	}
+
+	bool KDK_IsServerCritical()
+	{
+		SCR_ChimeraCharacter ownerChar = SCR_ChimeraCharacter.Cast(GetOwner());
+		if (!ownerChar)
+			return false;
+
+		SCR_CharacterDamageManagerComponent damageManager = SCR_CharacterDamageManagerComponent.Cast(ownerChar.GetDamageManager());
+		return damageManager && damageManager.ACE_Medical_WasSecondChanceGranted();
 	}
 
 	int KDK_GetServerGiveUpRemainingMs(bool responderConfirmed = false)
@@ -98,20 +108,7 @@ modded class SCR_CharacterControllerComponent
 		if (m_iKDK_ServerIncapTick < 0)
 			m_iKDK_ServerIncapTick = System.GetTickCount();
 
-		bool isCritical = false;
-		SCR_ChimeraCharacter ownerChar = SCR_ChimeraCharacter.Cast(GetOwner());
-		if (ownerChar)
-		{
-			SCR_CharacterDamageManagerComponent damageManager = SCR_CharacterDamageManagerComponent.Cast(ownerChar.GetDamageManager());
-			if (damageManager)
-				isCritical = damageManager.ACE_Medical_WasSecondChanceGranted();
-		}
-
-		int delaySeconds = KDK_MedicalConfig.GetNormalGiveUpDelaySeconds();
-		if (isCritical)
-			delaySeconds = KDK_MedicalConfig.GetCriticalGiveUpDelaySeconds();
-
-		int remaining = delaySeconds * 1000 - System.GetTickCount(m_iKDK_ServerIncapTick);
+		int remaining = KDK_MedicalConfig.GetCriticalGiveUpDelaySeconds() * 1000 - System.GetTickCount(m_iKDK_ServerIncapTick);
 		if (remaining < 0)
 			remaining = 0;
 
@@ -129,7 +126,7 @@ modded class SCR_RespawnComponent
 			if (character)
 			{
 				CharacterControllerComponent controller = character.GetCharacterController();
-				if (controller && controller.GetLifeState() == ECharacterLifeState.INCAPACITATED)
+				if (controller && controller.GetLifeState() == ECharacterLifeState.INCAPACITATED && KDK_MedicalClientState.IsLocalCritical())
 				{
 					SCR_PlayerController pc = SCR_PlayerController.Cast(m_PlayerController);
 					if (pc)
@@ -189,7 +186,6 @@ modded class SCR_PlayerController : PlayerController
 		KDK_MedicalConfigData cfg = KDK_MedicalConfig.Get();
 		KDK_SendClientConfig(
 			cfg.criticalGiveUpDelaySeconds,
-			cfg.normalGiveUpDelaySeconds,
 			cfg.giveUpHoldSeconds,
 			cfg.medicCheckRadiusMeters,
 			cfg.medicTreatmentSpeedMultiplier,
@@ -221,6 +217,9 @@ modded class SCR_PlayerController : PlayerController
 		if (!controller || controller.GetLifeState() != ECharacterLifeState.INCAPACITATED)
 			return;
 
+		if (!controller.KDK_IsServerCritical())
+			return;
+
 		if (controller.KDK_GetServerGiveUpRemainingMs() > 0)
 			return;
 
@@ -232,21 +231,21 @@ modded class SCR_PlayerController : PlayerController
 		KDK_MedicalHelper.KillWithOriginalInstigator(damageManager);
 	}
 
-	void KDK_SendClientConfig(int criticalDelay, int normalDelay, float holdSeconds, float medicRadius, float medicSpeed, int painEffectType, float staminaMult, float staminaCap)
+	void KDK_SendClientConfig(int criticalDelay, float holdSeconds, float medicRadius, float medicSpeed, int painEffectType, float staminaMult, float staminaCap)
 	{
 		if (!Replication.IsServer())
 			return;
 
 		if (GetGame().GetPlayerController() == this)
-			RpcDo_KDK_MedicalSyncClientConfig(criticalDelay, normalDelay, holdSeconds, medicRadius, medicSpeed, painEffectType, staminaMult, staminaCap);
+			RpcDo_KDK_MedicalSyncClientConfig(criticalDelay, holdSeconds, medicRadius, medicSpeed, painEffectType, staminaMult, staminaCap);
 		else
-			Rpc(RpcDo_KDK_MedicalSyncClientConfig, criticalDelay, normalDelay, holdSeconds, medicRadius, medicSpeed, painEffectType, staminaMult, staminaCap);
+			Rpc(RpcDo_KDK_MedicalSyncClientConfig, criticalDelay, holdSeconds, medicRadius, medicSpeed, painEffectType, staminaMult, staminaCap);
 	}
 
 	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
-	protected void RpcDo_KDK_MedicalSyncClientConfig(int criticalDelay, int normalDelay, float holdSeconds, float medicRadius, float medicSpeed, int painEffectType, float staminaMult, float staminaCap)
+	protected void RpcDo_KDK_MedicalSyncClientConfig(int criticalDelay, float holdSeconds, float medicRadius, float medicSpeed, int painEffectType, float staminaMult, float staminaCap)
 	{
-		KDK_MedicalConfig.ApplyClientSync(criticalDelay, normalDelay, holdSeconds, medicRadius, medicSpeed, painEffectType, staminaMult, staminaCap);
+		KDK_MedicalConfig.ApplyClientSync(criticalDelay, holdSeconds, medicRadius, medicSpeed, painEffectType, staminaMult, staminaCap);
 		KDK_ApplyPainEffectTypeToHud();
 	}
 

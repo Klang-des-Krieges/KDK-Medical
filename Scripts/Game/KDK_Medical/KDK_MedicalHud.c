@@ -13,8 +13,7 @@ sealed class KDK_MedicalHud
 	protected static Widget s_wGiveUpBarBg;
 	protected static ProgressBarWidget s_wGiveUpBarFill;
 	protected static Widget s_wStateAccent;
-	protected static Widget s_wDismissButton;
-	protected static Widget s_wDismissText;
+	protected static TextWidget s_wDismissHint;
 	protected static SCR_ChimeraCharacter s_UnconsciousCharacter;
 	protected static bool s_bDismissed;
 	protected static bool s_bDismissReady;
@@ -55,7 +54,7 @@ sealed class KDK_MedicalHud
 		}
 
 		ECharacterLifeState lifeState = controller.GetLifeState();
-		if (lifeState == ECharacterLifeState.INCAPACITATED)
+		if (lifeState == ECharacterLifeState.INCAPACITATED && KDK_MedicalClientState.IsLocalCritical())
 		{
 			if (s_UnconsciousCharacter != localChar)
 			{
@@ -93,8 +92,7 @@ sealed class KDK_MedicalHud
 		s_wGiveUpBarBg = null;
 		s_wGiveUpBarFill = null;
 		s_wStateAccent = null;
-		s_wDismissButton = null;
-		s_wDismissText = null;
+		s_wDismissHint = null;
 
 		foreach (Widget w : s_aTriageRoots)
 		{
@@ -123,8 +121,7 @@ sealed class KDK_MedicalHud
 		s_wGiveUpBarBg = s_wUnconsciousRoot.FindAnyWidget("GiveUpBarBg");
 		s_wGiveUpBarFill = ProgressBarWidget.Cast(s_wUnconsciousRoot.FindAnyWidget("GiveUpBarFill"));
 		s_wStateAccent = s_wUnconsciousRoot.FindAnyWidget("StateAccent");
-		s_wDismissButton = s_wUnconsciousRoot.FindAnyWidget("DismissButton");
-		s_wDismissText = s_wUnconsciousRoot.FindAnyWidget("DismissText");
+		s_wDismissHint = TextWidget.Cast(s_wUnconsciousRoot.FindAnyWidget("DismissHint"));
 		if (s_wGiveUpBarFill)
 		{
 			s_wGiveUpBarFill.SetMin(0);
@@ -154,8 +151,7 @@ sealed class KDK_MedicalHud
 		s_wUnconsciousRoot.SetVisible(showPopup);
 
 		InputManager inputManager = GetGame().GetInputManager();
-		bool overDismiss = false;
-		if (showPopup && inputManager && s_wDismissButton)
+		if (showPopup && inputManager)
 		{
 			bool gamepad = inputManager.GetLastUsedInputDevice() == EInputDeviceType.GAMEPAD;
 			if (gamepad)
@@ -168,42 +164,29 @@ sealed class KDK_MedicalHud
 			}
 			else
 			{
-				inputManager.ActivateContext("KDK_MedicalCursorContext");
-				overDismiss = IsMouseOverDismiss();
+				inputManager.ActivateContext("KDK_MedicalHudContext");
+				if (inputManager.GetActionTriggered("KDK_MedicalDismissHud"))
+					DismissUnconscious();
 				s_bDismissReady = false;
 			}
-			if (s_wDismissText)
+			if (s_wDismissHint)
 			{
-				if (gamepad || overDismiss)
-					s_wDismissText.SetColor(Color(0.761, 0.392, 0.078, 1));
+				if (gamepad)
+					s_wDismissHint.SetText(WidgetManager.Translate("#KDK-Medical_DismissHintGamepad"));
 				else
-					s_wDismissText.SetColor(Color(1, 1, 1, 1));
+					s_wDismissHint.SetText(WidgetManager.Translate("#KDK-Medical_DismissHintKeyboard"));
 			}
 		}
 		else
 			s_bDismissReady = false;
 
-		bool isCritical = KDK_MedicalClientState.IsCritical();
 		if (s_wStateAccent)
-		{
-			if (isCritical)
-				s_wStateAccent.SetColor(Color(0.95, 0.35, 0.30, 1.0));
-			else
-				s_wStateAccent.SetColor(Color(0.76, 0.39, 0.08, 1.0));
-		}
+			s_wStateAccent.SetColor(Color(0.95, 0.35, 0.30, 1.0));
 
 		if (s_wStateText)
 		{
-			if (isCritical)
-			{
-				s_wStateText.SetText(WidgetManager.Translate("#KDK-Medical_State_Critical"));
-				s_wStateText.SetColor(Color(0.95, 0.35, 0.30, 1.0));
-			}
-			else
-			{
-				s_wStateText.SetText(WidgetManager.Translate("#KDK-Medical_State_Unconscious"));
-				s_wStateText.SetColor(Color(1.0, 1.0, 1.0, 1.0));
-			}
+			s_wStateText.SetText(WidgetManager.Translate("#KDK-Medical_State_Critical"));
+			s_wStateText.SetColor(Color(0.95, 0.35, 0.30, 1.0));
 		}
 
 		if (s_wMedicText)
@@ -230,7 +213,10 @@ sealed class KDK_MedicalHud
 		{
 			s_fHoldSeconds = 0;
 			if (s_wGiveUpText)
+			{
 				s_wGiveUpText.SetText(WidgetManager.Translate("#KDK-Medical_GiveUpLocked", KDK_RespawnLogic.ToSeconds(remainingMs).ToString()));
+				s_wGiveUpText.SetColor(Color(0.70, 0.72, 0.75, 1.0));
+			}
 
 			if (s_wGiveUpBarBg)
 				s_wGiveUpBarBg.SetVisible(false);
@@ -242,7 +228,7 @@ sealed class KDK_MedicalHud
 		if (!menuOpen && inputManager)
 		{
 			inputManager.ActivateContext("CharacterWeaponContext");
-			holdingFire = !overDismiss && inputManager.GetActionValue("CharacterFire") > 0.5;
+			holdingFire = inputManager.GetActionValue("CharacterFire") > 0.5;
 		}
 
 		float holdDuration = KDK_MedicalConfig.GetGiveUpHoldSeconds();
@@ -252,7 +238,10 @@ sealed class KDK_MedicalHud
 			float progress = Math.Clamp(s_fHoldSeconds / holdDuration, 0.0, 1.0);
 
 			if (s_wGiveUpText)
+			{
 				s_wGiveUpText.SetText(WidgetManager.Translate("#KDK-Medical_GivingUp"));
+				s_wGiveUpText.SetColor(Color(1.0, 0.80, 0.25, 1.0));
+			}
 
 			if (s_wGiveUpBarBg)
 				s_wGiveUpBarBg.SetVisible(true);
@@ -275,6 +264,7 @@ sealed class KDK_MedicalHud
 			{
 				int holdSecondsInt = Math.Round(holdDuration);
 				s_wGiveUpText.SetText(WidgetManager.Translate("#KDK-Medical_GiveUpHint", holdSecondsInt.ToString()));
+				s_wGiveUpText.SetColor(Color(1.0, 0.80, 0.25, 1.0));
 			}
 
 			if (s_wGiveUpBarBg)
@@ -293,16 +283,6 @@ sealed class KDK_MedicalHud
 
 		s_bDismissed = true;
 		s_wUnconsciousRoot.SetVisible(false);
-	}
-
-	protected static bool IsMouseOverDismiss()
-	{
-		float x, y, width, height;
-		s_wDismissButton.GetScreenPos(x, y);
-		s_wDismissButton.GetScreenSize(width, height);
-		int mouseX, mouseY;
-		WidgetManager.GetMousePos(mouseX, mouseY);
-		return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
 	}
 
 	protected static void HideTriageMarkers()
@@ -409,18 +389,6 @@ sealed class KDK_MedicalHud
 		}
 
 		return s_aTriageRoots[index];
-	}
-}
-
-sealed class KDK_MedicalDismissButton : ScriptedWidgetComponent
-{
-	override bool OnClick(Widget w, int x, int y, int button)
-	{
-		if (button != 0)
-			return false;
-
-		KDK_MedicalHud.DismissUnconscious();
-		return true;
 	}
 }
 

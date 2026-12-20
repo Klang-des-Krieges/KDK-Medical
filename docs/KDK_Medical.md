@@ -24,8 +24,9 @@ Wichtige Standardwerte:
 | `painScreenEffectType` | `"WHITE_FLASH"` | Schmerz-Effekt (nur nach Second-Chance-Wiederbelebung sichtbar) |
 | `overkillDamageThreshold` | `300.0` | Schadensschwelle für sofortigen Tod ohne Zweite Chance |
 | `criticalTimeoutSeconds` | `300` | Automatischer Tod nach 5 Minuten im kritischen Zustand |
-| `criticalGiveUpDelaySeconds` / `normalGiveUpDelaySeconds` | `15` / `30` | Sperrzeit für Aufgeben (kritisch / normale Ohnmacht) |
+| `criticalGiveUpDelaySeconds` | `15` | Sperrzeit für Aufgeben im kritischen Zustand |
 | `giveUpHoldSeconds` | `3.0` | Haltezeit der Feuertaste zum Aufgeben |
+| `cprSuccessCheckTimeoutSeconds` | `20.0` | Sekunden zwischen den Erfolgsprüfungen der Reanimation (ACE: 22) |
 | `medicCheckRadiusMeters` | `150.0` | Suchradius für Sanitäter, Helfer und Triage-Marker |
 | `medicTreatmentSpeedMultiplier` | `1.5` | Behandlungsgeschwindigkeit für Sanitäter |
 | `postRevivePenaltyDurationSeconds` | `60.0` | Dauer des Nachwirkungs-Malus nach kritischer Wiederbelebung |
@@ -51,7 +52,7 @@ Wichtige Standardwerte:
 ## Sanitäter-Rolle, Triage und Nachwirkung
 
 - **Sanitäter-Prüfung** (`KDK_MedicalHelper.c`): Als Sanitäter gilt, wer ein MedicalKit im Inventar oder in der Hand trägt. Neben Gegenständen mit `ACE_Medical_MedicalKitInventoryStorageComponent` zählen auch die beiden Standard-MedicalKits der USA und der UdSSR, falls die ACE-Komponente fehlt. `SCR_EGroupRole.MEDIC` wird ignoriert.
-- Alle Spieler können die Medikamente im Arsenal beziehen und anwenden. Bei Herzstillstand ist vor der Epinephringabe eine Reanimation nötig.
+- Alle Spieler können die Medikamente im Arsenal beziehen und anwenden. Epinephrin kann auch bei Herzstillstand verabreicht werden und beschleunigt die Erfolgsprüfung der Reanimation um bis zu 50 Prozent.
 - **Behandlungsgeschwindigkeit**: Sanitäter behandeln mit Faktor `1.5` bei Verbänden, Tourniquets, Kochsalzlösung, Epinephrin und `SCR_HealSupportStationAction`.
 - **Triage-Marker** (`KDK_MedicalHud.c`): Lebende Sanitäter sehen bis zu 12 kritisch verletzte Verbündete innerhalb von 150 m als dezente 3D-Markierung (rot = blutend, gelb = stabilisiert). Es gibt keine Kartenmarker und keine XP-/Leaderboard-Belohnungen.
 - **Nachwirkungs-Malus** (`KDK_MedicalPostRevive.c`): Nach einem Second-Chance-Revive bleiben für 60 s Schmerzen (Schmerz-HitZone auf max. 0,30 skaliert) und ein erhöhter Ausdauerverbrauch aktiv. Wendet ein Sanitäter anschließend Morphin und das MedicalKit an, endet der Malus sofort.
@@ -59,10 +60,10 @@ Wichtige Standardwerte:
 ## Aufgeben und `KDK_Respawn_Logic.c`
 
 - `KDK_MedicalGiveUp.c` erweitert `SCR_CharacterControllerComponent::KDK_GetRespawnBlockRemainingMs()` aus `KDK-Core`:
-  - Ohne verbündeten Sanitäter oder Helfer mit passenden Vorräten im 150-m-Radius ist Aufgeben sofort möglich (`0 ms`).
-  - Mit Sanitäter oder geeignetem Helfer im Radius beträgt die Sperre `15 s` im kritischen Zustand und `30 s` bei normaler Ohnmacht.
-- `SCR_RespawnComponent::RequestPlayerSuicide()` leitet bei `INCAPACITATED` auf den Server-RPC `KDK_RequestGiveUp` auf `SCR_PlayerController` um statt `ForceDeath()` aufzurufen.
-- Das Bewusstlos-HUD (`KDK_Medical_UnconsciousHud.layout`) zeigt den Zustand, den Abstand zum nächsten verbündeten Sanitäter (ersatzweise zum nächsten geeigneten Helfer), den Hinweis „Wird behandelt …“ und nach Ablauf der Sperre den Haltehinweis für die Feuertaste (`CharacterFire`, 3 s). Die kompakte Anzeige mit durchscheinendem Hintergrund und schmalem farbigen oberen Rand unterscheidet kritische Verletzungen (rot) von normaler Ohnmacht (orange). Der native Fortschrittsbalken erscheint beim Halten der Feuertaste und bleibt auf 0–100 % begrenzt. Das kleine Kreuz blendet die Anzeige für die aktuelle Ohnmacht aus. Auf dem Controller ist es orange hervorgehoben und wird mit A (Menüauswahl) aktiviert. Mit der Maus lässt es sich anklicken. Die Haltefunktion zum Aufgeben bleibt auch bei ausgeblendeter Anzeige aktiv. Bei einer erneuten Ohnmacht erscheint die Anzeige wieder.
+  - Nur im kritischen Zustand (Zweite Chance) gilt die KDK-Medical-Sperre: Ohne verbündeten Sanitäter oder Helfer mit passenden Vorräten im 150-m-Radius ist Aufgeben sofort möglich (`0 ms`), sonst beträgt die Sperre `15 s`.
+  - Bei normaler Ohnmacht gilt unverändert der Wert aus `KDK-Core` (Respawn im Pausemenü `30 s` nach dem Niederschlag).
+- `SCR_RespawnComponent::RequestPlayerSuicide()` leitet nur im kritischen Zustand auf den Server-RPC `KDK_RequestGiveUp` auf `SCR_PlayerController` um statt `ForceDeath()` aufzurufen. Der Server lehnt den RPC bei nicht kritischen Spielern ab. Bei normaler Ohnmacht sendet der Server keinen Zustand an den Client.
+- Das Bewusstlos-HUD (`KDK_Medical_UnconsciousHud.layout`) erscheint nur im kritischen Zustand und sitzt am unteren Bildschirmrand, mittig und knapp oberhalb des Kompasses von COALITIONSquadInterface. Von oben nach unten zeigt es den Zustand (kritisch in Rot, der schmale obere Rand ist rot), die Aufgeben-Zeile, den Abstand zum nächsten verbündeten Sanitäter (ersatzweise zum nächsten geeigneten Helfer), den Hinweis „Wird behandelt …“ und eine dezente Hinweiszeile zum Ausblenden. Die Aufgeben-Zeile ist gelb hervorgehoben, sobald das Aufgeben möglich ist („Aufgeben möglich: Feuertaste 3s halten“, `CharacterFire`). Während der Sperre steht dort grau der Countdown. Der native Fortschrittsbalken erscheint beim Halten der Feuertaste und bleibt auf 0–100 % begrenzt. Die Leertaste (Tastatur, Aktion `KDK_MedicalDismissHud`) oder A (Controller, Menüauswahl) blendet die Anzeige für die aktuelle Ohnmacht aus. Die Hinweiszeile nennt je nach zuletzt genutztem Gerät die passende Taste. Die Maus bleibt frei und die Feuertaste funktioniert unverändert. Die Haltefunktion zum Aufgeben bleibt auch bei ausgeblendeter Anzeige aktiv. Bei einer erneuten Ohnmacht erscheint die Anzeige wieder.
 - Bei Blutverlust der Klasse III oder IV zählen Helfer ohne MedicalKit nur mit anwendbarer Kochsalzlösung. Das gilt auch bei stabilem Kreislauf oder gleichzeitiger Blutung. Bei geringerem Blutverlust zählen Riechsalz bei stabilem Kreislauf, Verbände bei Blutungen und Tourniquets bei einer dafür geeigneten Extremitätenblutung. Bereits angelegte Tourniquets und laufende Infusionen zählen nicht.
 - Lokalisierung: Deutsch (`de_de`) und Englisch (`en_us` / Fallback) in `Language/KDK_Medical_Translations.st`.
 
