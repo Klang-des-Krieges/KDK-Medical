@@ -75,29 +75,78 @@ FrameWidgetClass {
        "Min Font Size" 15
        "Horizontal Alignment" Left
       }
-      SizeLayoutWidgetClass "{6A7E4D1C8B2F931F}" {
+      HorizontalLayoutWidgetClass "{6A7E4D1C8B2F9340}" {
        Name "GiveUpBarBg"
-       Slot LayoutSlot "{6A7E4D1C8B2F9320}" {
-        HorizontalAlign 0
+       Slot LayoutSlot "{6A7E4D1C8B2F9341}" {
+        HorizontalAlign 1
         SizeMode Auto
        }
        "Is Visible" 0
-       AllowWidthOverride 1
-       WidthOverride 220
-       AllowHeightOverride 1
-       HeightOverride 4
        {
-        ProgressBarWidgetClass "{6A7E4D1C8B2F9323}" {
-         Name "GiveUpBarFill"
-         Slot AlignableSlot "{6A7E4D1C8B2F9324}" {
-          HorizontalAlign 3
-          VerticalAlign 3
+        SizeLayoutWidgetClass "{6A7E4D1C8B2F9342}" {
+         Name "GiveUpBarStart"
+         Slot LayoutSlot "{6A7E4D1C8B2F9343}" {
+          VerticalAlign 1
+          SizeMode Auto
          }
-         Color 0.88 0.28 0.24 1
-         style SimpleWithBackground
-         "no focus" 1
-         Maximum 1
-         Current 0
+         AllowWidthOverride 1
+         WidthOverride 2
+         AllowHeightOverride 1
+         HeightOverride 10
+         {
+          ImageWidgetClass "{6A7E4D1C8B2F9344}" {
+           Slot AlignableSlot "{6A7E4D1C8B2F9345}" {
+            HorizontalAlign 3
+            VerticalAlign 3
+           }
+           Color 1 1 1 0.9
+          }
+         }
+        }
+        SizeLayoutWidgetClass "{6A7E4D1C8B2F931F}" {
+         Slot LayoutSlot "{6A7E4D1C8B2F9320}" {
+          VerticalAlign 1
+          Padding 3 0 3 0
+          SizeMode Auto
+         }
+         AllowWidthOverride 1
+         WidthOverride 220
+         AllowHeightOverride 1
+         HeightOverride 6
+         {
+          ProgressBarWidgetClass "{6A7E4D1C8B2F9323}" {
+           Name "GiveUpBarFill"
+           Slot AlignableSlot "{6A7E4D1C8B2F9324}" {
+            HorizontalAlign 3
+            VerticalAlign 3
+           }
+           Color 0.88 0.28 0.24 1
+           style SimpleWithBackground
+           "no focus" 1
+           Maximum 1
+           Current 0
+          }
+         }
+        }
+        SizeLayoutWidgetClass "{6A7E4D1C8B2F9346}" {
+         Name "GiveUpBarEnd"
+         Slot LayoutSlot "{6A7E4D1C8B2F9347}" {
+          VerticalAlign 1
+          SizeMode Auto
+         }
+         AllowWidthOverride 1
+         WidthOverride 2
+         AllowHeightOverride 1
+         HeightOverride 10
+         {
+          ImageWidgetClass "{6A7E4D1C8B2F9348}" {
+           Slot AlignableSlot "{6A7E4D1C8B2F9349}" {
+            HorizontalAlign 3
+            VerticalAlign 3
+           }
+           Color 1 1 1 0.9
+          }
+         }
         }
        }
       }

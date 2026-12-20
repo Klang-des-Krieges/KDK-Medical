@@ -65,7 +65,10 @@ modded class SCR_EntityCatalogMultiList
 		}
 
 		if (!medical.m_aEntities.IsEmpty())
+		{
+			medical.m_iACE_Priority = int.MAX;
 			m_aMultiLists.Insert(medical);
+		}
 
 		return true;
 	}
