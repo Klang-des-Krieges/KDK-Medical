@@ -25,6 +25,8 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 	protected float m_fKDK_LastOverkillTimeMS = -float.INFINITY;
 	protected float m_fKDK_ExplosiveBurstWindowEndMS = -float.INFINITY;
 	protected float m_fKDK_ExplosiveBurstAccumulated = 0;
+	protected float m_fKDK_ImpactDamage = 0;
+	protected EDamageType m_eKDK_ImpactType;
 	protected float m_fKDK_CriticalLastUpdateMS = -float.INFINITY;
 	protected float m_fKDK_CriticalUntreatedMS = 0;
 	protected bool m_bKDK_KillRequested = false;
@@ -40,7 +42,10 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 		bool hijacked = super.HijackDamageHandling(damageContext);
 
 		if (Replication.IsServer() && !hijacked)
-			KDK_EvaluateImpactDamageForOverkill(damageContext);
+		{
+			m_fKDK_ImpactDamage = damageContext.damageValue;
+			m_eKDK_ImpactType = damageContext.damageType;
+		}
 
 		if (Replication.IsServer() && !hijacked && damageContext.damageValue > 0 && damageContext.instigator)
 		{
@@ -106,21 +111,18 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 				m_fKDK_LastOverkillTimeMS = worldTime;
 				KDK_MedicalConfig.Log(string.Format("Overkill durch Explosion/Splitter (Einzel=%1, Summe=%2, Schwelle=%3)", effectiveHealthDamage, m_fKDK_ExplosiveBurstAccumulated, config.overkillDamageThreshold));
 			}
+
+			return;
 		}
-	}
 
-	protected void KDK_EvaluateImpactDamageForOverkill(notnull BaseDamageContext damageContext)
-	{
-		KDK_MedicalConfigData config = KDK_MedicalConfig.Get();
-		if (damageContext.damageType != EDamageType.KINETIC || !config.overkillHeavyKineticEnabled || damageContext.damageValue < config.overkillDamageThreshold || !GetOwner())
-			return;
-
-		ChimeraWorld world = GetOwner().GetWorld();
-		if (!world)
-			return;
-
-		m_fKDK_LastOverkillTimeMS = world.GetWorldTime();
-		KDK_MedicalConfig.Log(string.Format("Overkill durch schweres Kaliber (Roh=%1, Schwelle=%2)", damageContext.damageValue, config.overkillDamageThreshold));
+		if ((dmgType == EDamageType.KINETIC || dmgType == EDamageType.INCENDIARY) && config.overkillHeavyKineticEnabled)
+		{
+			if (dmgType == m_eKDK_ImpactType && m_fKDK_ImpactDamage >= config.overkillDamageThreshold)
+			{
+				m_fKDK_LastOverkillTimeMS = worldTime;
+				KDK_MedicalConfig.Log(string.Format("Overkill durch schweres Kaliber (Roh=%1, Schwelle=%2)", m_fKDK_ImpactDamage, config.overkillDamageThreshold));
+			}
+		}
 	}
 
 	override bool ACE_Medical_IsSecondChanceEnabled()
@@ -148,6 +150,7 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 				m_fKDK_CriticalLastUpdateMS = world.GetWorldTime();
 
 			m_fKDK_CriticalUntreatedMS = 0;
+			m_bKDK_KillRequested = false;
 
 			array<ref SCR_PersistentDamageEffect> effects = {};
 			FindDamageEffectsOnHitZone(GetResilienceHitZone(), effects);

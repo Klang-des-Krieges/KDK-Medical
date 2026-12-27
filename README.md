@@ -5,7 +5,7 @@
 - Blutverlust, Blutvolumen und Medikamente folgen ACE Medical Circulation. Gewöhnliche Ohnmacht löst keinen Herzstillstand aus.
 - Tödliche Treffer an Brust oder Bauch versetzen Spieler einmalig pro Vorfall in einen kritischen Zustand statt in den sofortigen Tod. Kopftreffer und tödliche Stürze töten direkt.
 - Nach einer Wiederbelebung kann jeder weitere tödliche Treffer erneut eine Zweite Chance auslösen.
-- Schwere Explosionen, schwere Kaliber, Feuertod und tödliche Fahrzeugkollisionen umgehen die Zweite Chance und töten sofort. Leuchtspur- und Brandmunition gilt nicht als Feuertod.
+- Schwere Explosionen, schwere Kaliber, Hohlladungstreffer, Feuertod und tödliche Fahrzeugkollisionen umgehen die Zweite Chance und töten sofort. Leuchtspur- und Brandmunition gilt nicht als Feuertod.
 - Wer den kritischen Zustand verursacht hat, erhält den Abschuss. Tötet ein Verbündeter den Patienten durch eigenen Schaden, zählt der Abschuss für den Verbündeten.
 - KI-Soldaten sterben ohne Zweite Chance wie im Basisspiel.
 - Tourniquets stoppen Blutungen nahezu vollständig.
