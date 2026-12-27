@@ -17,6 +17,14 @@ StringTable {
    Author "KDK"
    LastChanged "KDK"
   }
+  CustomStringTableItem "{6A7E4D1C8B2F950D}" {
+   Id "KDK-Medical_State_Revived"
+   Target_en_us "Pulse stable: waking up …"
+   Target_de_de "Puls stabil: Aufwachen …"
+   Modified 1797600000
+   Author "KDK"
+   LastChanged "KDK"
+  }
   CustomStringTableItem "{6A7E4D1C8B2F9504}" {
    Id "KDK-Medical_MedicDistance"
    Target_en_us "Nearest Medic: %1 m"

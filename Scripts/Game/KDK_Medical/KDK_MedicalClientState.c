@@ -1,24 +1,26 @@
 sealed class KDK_MedicalClientState
 {
+	protected static const int STALE_SYNC_MS = 2000;
+
 	protected static bool s_bHasUnconsciousSync;
 	protected static bool s_bIsCritical;
 	protected static int s_iNearestResponderDistMeters = -1;
 	protected static bool s_bResponderIsMedic;
 	protected static bool s_bIsBeingTreated;
-	protected static int s_iServerRemainingMs;
+	protected static bool s_bIsRevived;
 	protected static int s_iUnconsciousSyncTick;
 
 	protected static bool s_bPostRevivePenaltyActive;
 	protected static int s_iPostReviveEndTick;
 
-	static void SetUnconsciousState(bool isCritical, int nearestResponderDistMeters, bool responderIsMedic, bool isBeingTreated, int lockRemainingMs)
+	static void SetUnconsciousState(bool isCritical, int nearestResponderDistMeters, bool responderIsMedic, bool isBeingTreated, bool revived)
 	{
 		s_bHasUnconsciousSync = true;
 		s_bIsCritical = isCritical;
 		s_iNearestResponderDistMeters = nearestResponderDistMeters;
 		s_bResponderIsMedic = responderIsMedic;
 		s_bIsBeingTreated = isBeingTreated;
-		s_iServerRemainingMs = lockRemainingMs;
+		s_bIsRevived = revived;
 		s_iUnconsciousSyncTick = System.GetTickCount();
 	}
 
@@ -28,18 +30,14 @@ sealed class KDK_MedicalClientState
 		s_bIsCritical = false;
 		s_iNearestResponderDistMeters = -1;
 		s_bIsBeingTreated = false;
-		s_iServerRemainingMs = 0;
+		s_bIsRevived = false;
 		s_iUnconsciousSyncTick = 0;
 	}
 
-	static bool HasUnconsciousSync()
+	static void DiscardStaleUnconsciousState()
 	{
-		return s_bHasUnconsciousSync;
-	}
-
-	static bool IsCritical()
-	{
-		return s_bIsCritical;
+		if (s_bIsCritical && System.GetTickCount(s_iUnconsciousSyncTick) > STALE_SYNC_MS)
+			ClearUnconsciousState();
 	}
 
 	static bool IsLocalCritical()
@@ -72,17 +70,9 @@ sealed class KDK_MedicalClientState
 		return KDK_MedicalConfig.GetCriticalGiveUpDelaySeconds() * 1000;
 	}
 
-	static int GetRemainingGiveUpMs()
+	static bool IsRevived()
 	{
-		if (!s_bHasUnconsciousSync || s_iNearestResponderDistMeters < 0)
-			return 0;
-
-		int elapsed = System.GetTickCount(s_iUnconsciousSyncTick);
-		int remaining = s_iServerRemainingMs - elapsed;
-		if (remaining < 0)
-			remaining = 0;
-
-		return remaining;
+		return s_bIsRevived;
 	}
 
 	static void SetPostRevivePenalty(bool active, int remainingMs)

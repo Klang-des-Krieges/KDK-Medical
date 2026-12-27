@@ -1,9 +1,19 @@
+sealed class KDK_MedicalResponderEntry
+{
+	IEntity m_Character;
+	int m_iTick;
+	bool m_bMedic;
+	ref array<SCR_ConsumableEffectBase> m_aSupplies = {};
+}
+
 sealed class KDK_MedicalServerManager
 {
 	protected static const int TICK_INTERVAL_MS = 500;
+	protected static const int RESPONDER_CACHE_MS = 2000;
 
 	protected static ref KDK_MedicalServerManager s_Instance;
 	protected static bool s_bImmediateSyncQueued;
+	protected static ref map<int, ref KDK_MedicalResponderEntry> s_mResponderCache = new map<int, ref KDK_MedicalResponderEntry>();
 
 	protected ref map<int, string> m_mLastUnconsciousSync = new map<int, string>();
 	protected ref map<int, int> m_mLastUnconsciousTick = new map<int, int>();
@@ -25,6 +35,7 @@ sealed class KDK_MedicalServerManager
 
 		GetGame().GetCallqueue().Remove(s_Instance.Tick);
 		s_bImmediateSyncQueued = false;
+		s_mResponderCache.Clear();
 		s_Instance = null;
 	}
 
@@ -35,7 +46,10 @@ sealed class KDK_MedicalServerManager
 
 	static void SchedulePlayerSync(IEntity character)
 	{
-		if (!Replication.IsServer() || !s_Instance || s_bImmediateSyncQueued)
+		if (!Replication.IsServer() || !s_Instance || s_bImmediateSyncQueued || !character)
+			return;
+
+		if (GetGame().GetPlayerManager().GetPlayerIdFromControlledEntity(character) <= 0)
 			return;
 
 		s_bImmediateSyncQueued = true;
@@ -51,44 +65,8 @@ sealed class KDK_MedicalServerManager
 
 	static bool HasFriendlyResponderNearby(IEntity character)
 	{
-		if (!character)
-			return false;
-
-		float radius = KDK_MedicalConfig.GetMedicCheckRadiusMeters();
-		if (radius <= 0)
-			return false;
-
-		float radiusSq = radius * radius;
-		vector origin = character.GetOrigin();
-
-		PlayerManager playerManager = GetGame().GetPlayerManager();
-		if (!playerManager)
-			return false;
-
-		array<int> playerIds = {};
-		playerManager.GetPlayers(playerIds);
-		foreach (int playerId : playerIds)
-		{
-			SCR_ChimeraCharacter other = SCR_ChimeraCharacter.Cast(playerManager.GetPlayerControlledEntity(playerId));
-			if (!other || other == character)
-				continue;
-
-			CharacterControllerComponent controller = other.GetCharacterController();
-			if (!controller || controller.GetLifeState() != ECharacterLifeState.ALIVE)
-				continue;
-
-			if (!KDK_MedicalHelper.AreFriendly(character, other))
-				continue;
-
-			if (vector.DistanceSq(origin, other.GetOrigin()) > radiusSq)
-				continue;
-
-			array<SCR_ConsumableEffectBase> supplies = {};
-			if (KDK_MedicalHelper.IsMedic(other, supplies) || KDK_MedicalHelper.CanHelpPatient(other, character, supplies))
-				return true;
-		}
-
-		return false;
+		bool responderIsMedic;
+		return character && FindNearestResponderMeters(character, responderIsMedic) >= 0;
 	}
 
 	void Tick()
@@ -102,136 +80,175 @@ sealed class KDK_MedicalServerManager
 			return;
 
 		float worldTime = world.GetWorldTime();
-		float radius = KDK_MedicalConfig.GetMedicCheckRadiusMeters();
-		float radiusSq = radius * radius;
+		PruneResponderCache();
 
 		array<int> playerIds = {};
 		playerManager.GetPlayers(playerIds);
 
-		array<SCR_PlayerController> controllers = {};
-		array<SCR_ChimeraCharacter> chars = {};
-		array<SCR_CharacterControllerComponent> charControllers = {};
-		array<SCR_CharacterDamageManagerComponent> damageManagers = {};
-		array<bool> isAliveList = {};
-		array<bool> isIncapList = {};
-		array<bool> isMedicList = {};
-		array<ref array<SCR_ConsumableEffectBase>> supplyList = {};
-		array<bool> isCriticalList = {};
+		array<SCR_PlayerController> criticalControllers = {};
+		array<SCR_ChimeraCharacter> criticalCharacters = {};
+		array<SCR_CharacterDamageManagerComponent> criticalDamageManagers = {};
 
 		foreach (int playerId : playerIds)
 		{
 			SCR_PlayerController pc = SCR_PlayerController.Cast(playerManager.GetPlayerController(playerId));
+			if (!pc)
+				continue;
+
 			SCR_ChimeraCharacter ch = SCR_ChimeraCharacter.Cast(playerManager.GetPlayerControlledEntity(playerId));
-			if (!pc || !ch)
-				continue;
-
-			SCR_CharacterControllerComponent cc = SCR_CharacterControllerComponent.Cast(ch.GetCharacterController());
-			SCR_CharacterDamageManagerComponent dm = SCR_CharacterDamageManagerComponent.Cast(ch.GetDamageManager());
-			if (!cc || !dm)
-				continue;
-
-			dm.KDK_UpdatePostRevivePenalty(worldTime);
-
-			ECharacterLifeState lifeState = cc.GetLifeState();
-			bool alive = lifeState == ECharacterLifeState.ALIVE;
-			bool incap = lifeState == ECharacterLifeState.INCAPACITATED;
-			array<SCR_ConsumableEffectBase> supplies = {};
-			bool medic = alive && KDK_MedicalHelper.IsMedic(ch, supplies);
-			supplyList.Insert(supplies);
-			bool critical = incap && dm.ACE_Medical_WasSecondChanceGranted();
-
-			controllers.Insert(pc);
-			chars.Insert(ch);
-			charControllers.Insert(cc);
-			damageManagers.Insert(dm);
-			isAliveList.Insert(alive);
-			isIncapList.Insert(incap);
-			isMedicList.Insert(medic);
-			isCriticalList.Insert(critical);
-		}
-
-		int count = controllers.Count();
-		int nowTick = System.GetTickCount();
-
-		for (int i = 0; i < count; i++)
-		{
-			SCR_PlayerController pc = controllers[i];
-			int pid = pc.GetPlayerId();
-
-			if (isIncapList[i] && damageManagers[i].KDK_UpdateCriticalTimeout())
+			SCR_CharacterControllerComponent cc;
+			SCR_CharacterDamageManagerComponent dm;
+			if (ch)
 			{
-				KDK_MedicalConfig.Log(string.Format("Spieler %1 kritisch abgelaufen (Timeout)", pid));
-				KDK_MedicalHelper.KillWithOriginalInstigator(damageManagers[i]);
-				continue;
+				cc = SCR_CharacterControllerComponent.Cast(ch.GetCharacterController());
+				dm = SCR_CharacterDamageManagerComponent.Cast(ch.GetDamageManager());
 			}
 
-			if (isIncapList[i] && isCriticalList[i])
+			if (cc && dm)
 			{
-				bool responderIsMedic;
-				int nearestDistMeters = FindNearestResponderMeters(i, count, chars, isAliveList, isMedicList, supplyList, radiusSq, responderIsMedic);
-				bool isCritical = isCriticalList[i];
-				bool isBeingTreated = damageManagers[i].KDK_IsBeingTreated();
-				int remainingMs = 0;
-				if (nearestDistMeters >= 0)
-					remainingMs = charControllers[i].KDK_GetServerGiveUpRemainingMs(true);
+				dm.KDK_UpdatePostRevivePenalty(worldTime);
 
-				string syncKey = string.Format("%1|%2|%3|%4|%5", isCritical, nearestDistMeters, responderIsMedic, isBeingTreated, remainingMs > 0);
-				string prevKey;
-				m_mLastUnconsciousSync.Find(pid, prevKey);
-				int lastTick;
-				m_mLastUnconsciousTick.Find(pid, lastTick);
-
-				if (syncKey != prevKey || System.GetTickCount(lastTick) >= 1500)
+				if (cc.GetLifeState() == ECharacterLifeState.INCAPACITATED)
 				{
-					m_mLastUnconsciousSync.Set(pid, syncKey);
-					m_mLastUnconsciousTick.Set(pid, nowTick);
-					pc.KDK_SendUnconsciousState(isCritical, nearestDistMeters, responderIsMedic, isBeingTreated, remainingMs);
+					if (dm.KDK_UpdateCriticalTimeout())
+					{
+						KDK_MedicalConfig.Log(string.Format("Spieler %1 kritisch abgelaufen (Timeout)", playerId));
+						KDK_MedicalHelper.KillWithOriginalInstigator(dm);
+						continue;
+					}
+
+					if (dm.ACE_Medical_WasSecondChanceGranted())
+					{
+						criticalControllers.Insert(pc);
+						criticalCharacters.Insert(ch);
+						criticalDamageManagers.Insert(dm);
+						continue;
+					}
 				}
 			}
-			else
+
+			if (m_mLastUnconsciousSync.Contains(playerId))
 			{
-				m_mLastUnconsciousSync.Remove(pid);
-				m_mLastUnconsciousTick.Remove(pid);
+				pc.KDK_SendUnconsciousState(false, -1, false, false, false);
+				ForgetUnconsciousSync(playerId);
 			}
+		}
+
+		int nowTick = System.GetTickCount();
+
+		foreach (int i, SCR_PlayerController pc : criticalControllers)
+		{
+			int pid = pc.GetPlayerId();
+			bool responderIsMedic;
+			int nearestDistMeters = FindNearestResponderMeters(criticalCharacters[i], responderIsMedic);
+			bool isBeingTreated = criticalDamageManagers[i].KDK_IsBeingTreated();
+			bool revived = criticalDamageManagers[i].KDK_WasRevived();
+
+			string syncKey = string.Format("%1|%2|%3|%4", nearestDistMeters, responderIsMedic, isBeingTreated, revived);
+			string prevKey;
+			m_mLastUnconsciousSync.Find(pid, prevKey);
+			int lastTick;
+			m_mLastUnconsciousTick.Find(pid, lastTick);
+
+			if (syncKey != prevKey || System.GetTickCount(lastTick) >= 1500)
+			{
+				m_mLastUnconsciousSync.Set(pid, syncKey);
+				m_mLastUnconsciousTick.Set(pid, nowTick);
+				pc.KDK_SendUnconsciousState(true, nearestDistMeters, responderIsMedic, isBeingTreated, revived);
+			}
+		}
+
+		for (int i = m_mLastUnconsciousSync.Count() - 1; i >= 0; i--)
+		{
+			int syncedId = m_mLastUnconsciousSync.GetKey(i);
+			if (!playerIds.Contains(syncedId))
+				ForgetUnconsciousSync(syncedId);
 		}
 	}
 
-	protected int FindNearestResponderMeters(int targetIdx, int count, array<SCR_ChimeraCharacter> chars, array<bool> isAliveList, array<bool> isMedicList, array<ref array<SCR_ConsumableEffectBase>> supplyList, float radiusSq, out bool responderIsMedic)
+	protected void ForgetUnconsciousSync(int playerId)
 	{
-		if (radiusSq <= 0)
-			return -1;
+		m_mLastUnconsciousSync.Remove(playerId);
+		m_mLastUnconsciousTick.Remove(playerId);
+	}
 
-		SCR_ChimeraCharacter target = chars[targetIdx];
-		vector origin = target.GetOrigin();
-		float bestSq = radiusSq + 1.0;
+	protected static int FindNearestResponderMeters(notnull IEntity patient, out bool responderIsMedic)
+	{
 		responderIsMedic = false;
+		float radius = KDK_MedicalConfig.GetMedicCheckRadiusMeters();
+		float radiusSq = radius * radius;
+		float bestSq = radiusSq + 1.0;
 		bool found = false;
+		vector origin = patient.GetOrigin();
 
-		for (int j = 0; j < count; j++)
+		PlayerManager playerManager = GetGame().GetPlayerManager();
+		array<int> playerIds = {};
+		if (radius > 0 && playerManager)
+			playerManager.GetPlayers(playerIds);
+
+		foreach (int playerId : playerIds)
 		{
-			if (j == targetIdx || !isAliveList[j] || (responderIsMedic && !isMedicList[j]))
+			SCR_ChimeraCharacter candidate = SCR_ChimeraCharacter.Cast(playerManager.GetPlayerControlledEntity(playerId));
+			if (!candidate || candidate == patient)
 				continue;
 
-			SCR_ChimeraCharacter candidate = chars[j];
-			if (!KDK_MedicalHelper.AreFriendly(target, candidate))
+			CharacterControllerComponent controller = candidate.GetCharacterController();
+			if (!controller || controller.GetLifeState() != ECharacterLifeState.ALIVE)
+				continue;
+
+			if (!KDK_MedicalHelper.AreFriendly(patient, candidate))
 				continue;
 
 			float distSq = vector.DistanceSq(origin, candidate.GetOrigin());
-			if (distSq > radiusSq || (!isMedicList[j] && !KDK_MedicalHelper.CanHelpPatient(candidate, target, supplyList[j])))
+			if (distSq > radiusSq)
 				continue;
 
-			if (distSq < bestSq || (isMedicList[j] && !responderIsMedic))
+			KDK_MedicalResponderEntry entry = GetResponderEntry(playerId, candidate);
+			if (responderIsMedic && !entry.m_bMedic)
+				continue;
+
+			if (!entry.m_bMedic && !KDK_MedicalHelper.CanHelpPatient(candidate, patient, entry.m_aSupplies))
+				continue;
+
+			if (distSq < bestSq || (entry.m_bMedic && !responderIsMedic))
 			{
-				responderIsMedic = isMedicList[j];
+				responderIsMedic = entry.m_bMedic;
 				bestSq = distSq;
 				found = true;
 			}
 		}
 
-		if (!found)
-			return -1;
+		if (found)
+			return Math.Round(Math.Sqrt(bestSq));
 
-		return Math.Round(Math.Sqrt(bestSq));
+		SCR_CharacterDamageManagerComponent damageManager = SCR_CharacterDamageManagerComponent.Cast(patient.FindComponent(SCR_CharacterDamageManagerComponent));
+		if (damageManager && damageManager.ACE_Medical_WasSecondChanceGranted() && damageManager.KDK_IsBeingTreated())
+			return 0;
+
+		return -1;
+	}
+
+	protected static KDK_MedicalResponderEntry GetResponderEntry(int playerId, notnull IEntity character)
+	{
+		KDK_MedicalResponderEntry entry;
+		if (s_mResponderCache.Find(playerId, entry) && entry.m_Character == character && System.GetTickCount(entry.m_iTick) < RESPONDER_CACHE_MS)
+			return entry;
+
+		entry = new KDK_MedicalResponderEntry();
+		entry.m_Character = character;
+		entry.m_iTick = System.GetTickCount();
+		entry.m_bMedic = KDK_MedicalHelper.IsMedic(character, entry.m_aSupplies);
+		s_mResponderCache.Set(playerId, entry);
+		return entry;
+	}
+
+	protected static void PruneResponderCache()
+	{
+		for (int i = s_mResponderCache.Count() - 1; i >= 0; i--)
+		{
+			if (System.GetTickCount(s_mResponderCache.GetElement(i).m_iTick) >= RESPONDER_CACHE_MS)
+				s_mResponderCache.RemoveElement(i);
+		}
 	}
 }
 

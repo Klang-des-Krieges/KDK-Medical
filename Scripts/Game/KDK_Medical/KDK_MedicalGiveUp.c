@@ -115,12 +115,12 @@ modded class SCR_CharacterControllerComponent
 		return damageManager && damageManager.ACE_Medical_WasSecondChanceGranted();
 	}
 
-	int KDK_GetServerGiveUpRemainingMs(bool responderConfirmed = false)
+	int KDK_GetServerGiveUpRemainingMs()
 	{
 		if (GetLifeState() != ECharacterLifeState.INCAPACITATED)
 			return 0;
 
-		if (!responderConfirmed && !KDK_MedicalServerManager.HasFriendlyResponderNearby(GetOwner()))
+		if (!KDK_MedicalServerManager.HasFriendlyResponderNearby(GetOwner()))
 			return 0;
 
 		if (m_iKDK_ServerIncapTick < 0)
@@ -267,21 +267,21 @@ modded class SCR_PlayerController : PlayerController
 		KDK_ApplyPainEffectTypeToHud();
 	}
 
-	void KDK_SendUnconsciousState(bool isCritical, int nearestResponderDistMeters, bool responderIsMedic, bool isBeingTreated, int lockRemainingMs)
+	void KDK_SendUnconsciousState(bool isCritical, int nearestResponderDistMeters, bool responderIsMedic, bool isBeingTreated, bool revived)
 	{
 		if (!Replication.IsServer())
 			return;
 
 		if (GetGame().GetPlayerController() == this)
-			RpcDo_KDK_MedicalUnconsciousState(isCritical, nearestResponderDistMeters, responderIsMedic, isBeingTreated, lockRemainingMs);
+			RpcDo_KDK_MedicalUnconsciousState(isCritical, nearestResponderDistMeters, responderIsMedic, isBeingTreated, revived);
 		else
-			Rpc(RpcDo_KDK_MedicalUnconsciousState, isCritical, nearestResponderDistMeters, responderIsMedic, isBeingTreated, lockRemainingMs);
+			Rpc(RpcDo_KDK_MedicalUnconsciousState, isCritical, nearestResponderDistMeters, responderIsMedic, isBeingTreated, revived);
 	}
 
 	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
-	protected void RpcDo_KDK_MedicalUnconsciousState(bool isCritical, int nearestResponderDistMeters, bool responderIsMedic, bool isBeingTreated, int lockRemainingMs)
+	protected void RpcDo_KDK_MedicalUnconsciousState(bool isCritical, int nearestResponderDistMeters, bool responderIsMedic, bool isBeingTreated, bool revived)
 	{
-		KDK_MedicalClientState.SetUnconsciousState(isCritical, nearestResponderDistMeters, responderIsMedic, isBeingTreated, lockRemainingMs);
+		KDK_MedicalClientState.SetUnconsciousState(isCritical, nearestResponderDistMeters, responderIsMedic, isBeingTreated, revived);
 	}
 
 	void KDK_SendPostRevivePenalty(bool active, int remainingMs)

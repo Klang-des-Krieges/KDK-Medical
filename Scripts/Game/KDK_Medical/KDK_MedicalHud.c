@@ -18,6 +18,8 @@ sealed class KDK_MedicalHud
 	protected static int s_iLastUpdateTick;
 	protected static float s_fHoldSeconds;
 	protected static int s_iLastGiveUpSentTick;
+	protected static bool s_bFirePolled;
+	protected static bool s_bFireReleased;
 
 	static void Update(notnull SCR_HUDManagerComponent hudManager)
 	{
@@ -48,6 +50,9 @@ sealed class KDK_MedicalHud
 		}
 
 		ECharacterLifeState lifeState = controller.GetLifeState();
+		if (lifeState == ECharacterLifeState.ALIVE)
+			KDK_MedicalClientState.DiscardStaleUnconsciousState();
+
 		if (lifeState == ECharacterLifeState.INCAPACITATED && KDK_MedicalClientState.IsLocalCritical())
 		{
 			if (s_UnconsciousCharacter != localChar)
@@ -116,6 +121,8 @@ sealed class KDK_MedicalHud
 	{
 		s_UnconsciousCharacter = null;
 		s_bHudHidden = false;
+		s_bFirePolled = false;
+		s_bFireReleased = false;
 		if (s_wUnconsciousRoot)
 			s_wUnconsciousRoot.SetVisible(false);
 	}
@@ -144,14 +151,42 @@ sealed class KDK_MedicalHud
 			}
 		}
 
-		s_wUnconsciousRoot.SetVisible(!menuOpen && !s_bHudHidden);
+		bool holdingFire = false;
+		bool pollFire = !menuOpen && inputManager;
+		if (pollFire)
+		{
+			inputManager.ActivateContext("CharacterWeaponContext");
+			inputManager.ActivateAction("MouseLeft");
+			holdingFire = inputManager.GetActionValue("CharacterFire") > 0.5 || inputManager.GetActionValue("MouseLeft") > 0.5;
+		}
+
+		int remainingMs = KDK_RespawnLogic.GetLocalBlockRemainingMs();
+		if (!pollFire || remainingMs > 0)
+			s_bFireReleased = false;
+		else if (s_bFirePolled && !holdingFire)
+			s_bFireReleased = true;
+
+		s_bFirePolled = pollFire;
+		bool countingHold = holdingFire && s_bFireReleased;
+
+		s_wUnconsciousRoot.SetVisible(!menuOpen && (!s_bHudHidden || countingHold));
+
+		bool revived = KDK_MedicalClientState.IsRevived();
+		Color stateColor = Color(0.95, 0.35, 0.30, 1.0);
+		if (revived)
+			stateColor = Color(0.45, 0.80, 0.45, 1.0);
+
 		if (s_wStateAccent)
-			s_wStateAccent.SetColor(Color(0.95, 0.35, 0.30, 1.0));
+			s_wStateAccent.SetColor(stateColor);
 
 		if (s_wStateText)
 		{
-			s_wStateText.SetText(WidgetManager.Translate("#KDK-Medical_State_Critical"));
-			s_wStateText.SetColor(Color(0.95, 0.35, 0.30, 1.0));
+			if (revived)
+				s_wStateText.SetText(WidgetManager.Translate("#KDK-Medical_State_Revived"));
+			else
+				s_wStateText.SetText(WidgetManager.Translate("#KDK-Medical_State_Critical"));
+
+			s_wStateText.SetColor(stateColor);
 		}
 
 		if (s_wMedicText)
@@ -173,7 +208,6 @@ sealed class KDK_MedicalHud
 				s_wTreatmentText.SetText(WidgetManager.Translate("#KDK-Medical_BeingTreated"));
 		}
 
-		int remainingMs = KDK_RespawnLogic.GetLocalBlockRemainingMs();
 		if (remainingMs > 0)
 		{
 			s_fHoldSeconds = 0;
@@ -189,16 +223,8 @@ sealed class KDK_MedicalHud
 			return;
 		}
 
-		bool holdingFire = false;
-		if (!menuOpen && inputManager)
-		{
-			inputManager.ActivateContext("CharacterWeaponContext");
-			inputManager.ActivateAction("MouseLeft");
-			holdingFire = inputManager.GetActionValue("CharacterFire") > 0.5 || inputManager.GetActionValue("MouseLeft") > 0.5;
-		}
-
 		float holdDuration = KDK_MedicalConfig.GetGiveUpHoldSeconds();
-		if (holdingFire)
+		if (countingHold)
 		{
 			s_fHoldSeconds += dt;
 			float progress = Math.Clamp(s_fHoldSeconds / holdDuration, 0.0, 1.0);

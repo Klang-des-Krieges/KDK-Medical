@@ -261,13 +261,18 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 		float elapsedMS = worldTime - m_fKDK_CriticalLastUpdateMS;
 		m_fKDK_CriticalLastUpdateMS = worldTime;
 
-		if (m_ACE_Medical_Vitals && m_ACE_Medical_Vitals.WasRevived())
+		if (KDK_WasRevived())
 			return false;
 
 		if (!KDK_IsBeingTreated())
 			m_fKDK_CriticalUntreatedMS += elapsedMS;
 
 		return m_fKDK_CriticalUntreatedMS >= timeoutSeconds * 1000.0;
+	}
+
+	bool KDK_WasRevived()
+	{
+		return m_ACE_Medical_Vitals && m_ACE_Medical_Vitals.WasRevived();
 	}
 
 	void KDK_SetTreatingUser(IEntity user, float durationSeconds)
