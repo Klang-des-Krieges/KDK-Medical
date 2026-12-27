@@ -182,21 +182,26 @@ sealed class KDK_MedicalHud
 
 		s_wUnconsciousRoot.SetVisible(!menuOpen && (!s_bHudHidden || countingHold));
 
-		bool revived = KDK_MedicalClientState.IsRevived();
+		int patientState = KDK_MedicalClientState.GetPatientState();
 		Color stateColor = Color(0.95, 0.35, 0.30, 1.0);
-		if (revived)
+		string stateText = "#KDK-Medical_State_Critical";
+		if (patientState == KDK_EMedicalPatientState.REVIVED_STABLE)
+		{
 			stateColor = Color(0.45, 0.80, 0.45, 1.0);
+			stateText = "#KDK-Medical_State_Revived";
+		}
+		else if (patientState == KDK_EMedicalPatientState.REVIVED_UNSTABLE)
+		{
+			stateColor = Color(0.95, 0.75, 0.20, 1.0);
+			stateText = "#KDK-Medical_State_RevivedUnstable";
+		}
 
 		if (s_wStateAccent)
 			s_wStateAccent.SetColor(stateColor);
 
 		if (s_wStateText)
 		{
-			if (revived)
-				s_wStateText.SetText(WidgetManager.Translate("#KDK-Medical_State_Revived"));
-			else
-				s_wStateText.SetText(WidgetManager.Translate("#KDK-Medical_State_Critical"));
-
+			s_wStateText.SetText(WidgetManager.Translate(stateText));
 			s_wStateText.SetColor(stateColor);
 		}
 

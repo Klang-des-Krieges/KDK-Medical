@@ -7,20 +7,20 @@ sealed class KDK_MedicalClientState
 	protected static int s_iNearestResponderDistMeters = -1;
 	protected static bool s_bResponderIsMedic;
 	protected static bool s_bIsBeingTreated;
-	protected static bool s_bIsRevived;
+	protected static int s_iPatientState;
 	protected static int s_iUnconsciousSyncTick;
 
 	protected static bool s_bPostRevivePenaltyActive;
 	protected static int s_iPostReviveEndTick;
 
-	static void SetUnconsciousState(bool isCritical, int nearestResponderDistMeters, bool responderIsMedic, bool isBeingTreated, bool revived)
+	static void SetUnconsciousState(bool isCritical, int nearestResponderDistMeters, bool responderIsMedic, bool isBeingTreated, int patientState)
 	{
 		s_bHasUnconsciousSync = true;
 		s_bIsCritical = isCritical;
 		s_iNearestResponderDistMeters = nearestResponderDistMeters;
 		s_bResponderIsMedic = responderIsMedic;
 		s_bIsBeingTreated = isBeingTreated;
-		s_bIsRevived = revived;
+		s_iPatientState = patientState;
 		s_iUnconsciousSyncTick = System.GetTickCount();
 	}
 
@@ -30,7 +30,7 @@ sealed class KDK_MedicalClientState
 		s_bIsCritical = false;
 		s_iNearestResponderDistMeters = -1;
 		s_bIsBeingTreated = false;
-		s_bIsRevived = false;
+		s_iPatientState = KDK_EMedicalPatientState.CRITICAL;
 		s_iUnconsciousSyncTick = 0;
 	}
 
@@ -70,9 +70,9 @@ sealed class KDK_MedicalClientState
 		return KDK_MedicalConfig.GetCriticalGiveUpDelaySeconds() * 1000;
 	}
 
-	static bool IsRevived()
+	static int GetPatientState()
 	{
-		return s_bIsRevived;
+		return s_iPatientState;
 	}
 
 	static void SetPostRevivePenalty(bool active, int remainingMs)

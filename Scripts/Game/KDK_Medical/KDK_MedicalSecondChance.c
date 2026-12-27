@@ -180,34 +180,40 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 		Instigator resolved = instigator;
 		if (Replication.IsServer() && m_KDK_DownedInstigator && m_KDK_DownedInstigator.GetInstigatorType() != InstigatorType.INSTIGATOR_NONE)
 		{
-			IEntity instigatorEnt = instigator.GetInstigatorEntity();
-			bool keepIncoming = instigator.GetInstigatorType() != InstigatorType.INSTIGATOR_NONE && instigatorEnt != GetOwner();
-			if (keepIncoming && instigatorEnt && KDK_MedicalHelper.AreFriendly(GetOwner(), instigatorEnt))
-			{
-				IEntity downedEnt = m_KDK_DownedInstigator.GetInstigatorEntity();
-				if (downedEnt && !KDK_MedicalHelper.AreFriendly(GetOwner(), downedEnt) && !KDK_IsLastDamagingInstigator(instigator))
-					keepIncoming = false;
-			}
-
-			if (!keepIncoming)
+			if (!KDK_KeepsKillCredit(instigator))
 				resolved = m_KDK_DownedInstigator;
 		}
 
 		super.Kill(resolved);
 	}
 
-	protected bool KDK_IsLastDamagingInstigator(notnull Instigator instigator)
+	protected bool KDK_KeepsKillCredit(notnull Instigator instigator)
 	{
-		if (!m_KDK_LastDamagingInstigator)
+		InstigatorType type = instigator.GetInstigatorType();
+		if (type == InstigatorType.INSTIGATOR_NONE || instigator.GetInstigatorEntity() == GetOwner())
+			return false;
+
+		if (type == InstigatorType.INSTIGATOR_GM)
+			return true;
+
+		if (KDK_IsSameInstigator(instigator, m_KDK_DownedInstigator) || KDK_IsSameInstigator(instigator, m_KDK_LastDamagingInstigator))
+			return true;
+
+		return KDK_MedicalHelper.IsHostile(GetOwner(), instigator);
+	}
+
+	protected bool KDK_IsSameInstigator(notnull Instigator instigator, Instigator other)
+	{
+		if (!other)
 			return false;
 
 		int playerId = instigator.GetInstigatorPlayerID();
-		int lastPlayerId = m_KDK_LastDamagingInstigator.GetInstigatorPlayerID();
-		if (playerId > 0 && lastPlayerId > 0)
-			return playerId == lastPlayerId;
+		int otherPlayerId = other.GetInstigatorPlayerID();
+		if (playerId > 0 && otherPlayerId > 0)
+			return playerId == otherPlayerId;
 
 		IEntity instigatorEnt = instigator.GetInstigatorEntity();
-		return instigatorEnt && instigatorEnt == m_KDK_LastDamagingInstigator.GetInstigatorEntity();
+		return instigatorEnt && instigatorEnt == other.GetInstigatorEntity();
 	}
 
 	bool KDK_WasKillRequested()
@@ -275,6 +281,17 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 		return m_ACE_Medical_Vitals && m_ACE_Medical_Vitals.WasRevived();
 	}
 
+	int KDK_GetPatientState()
+	{
+		if (!KDK_WasRevived())
+			return KDK_EMedicalPatientState.CRITICAL;
+
+		if (m_ACE_Medical_Vitals.GetVitalStateID() != ACE_Medical_EVitalStateID.STABLE)
+			return KDK_EMedicalPatientState.REVIVED_UNSTABLE;
+
+		return KDK_EMedicalPatientState.REVIVED_STABLE;
+	}
+
 	void KDK_SetTreatingUser(IEntity user, float durationSeconds)
 	{
 		if (!GetOwner())
@@ -312,7 +329,7 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 
 	bool KDK_IsBeingTreated()
 	{
-		if (m_ACE_Medical_Vitals && m_ACE_Medical_Vitals.IsCPRPerformed())
+		if (m_ACE_Medical_Vitals && m_ACE_Medical_Vitals.IsCPRPerformed() && KDK_IsLivingPlayerWithinTreatingDistance())
 			return true;
 
 		if (m_aBeingHealedGroup && !m_aBeingHealedGroup.IsEmpty())
@@ -344,6 +361,28 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 						return true;
 				}
 			}
+		}
+
+		return false;
+	}
+
+	protected bool KDK_IsLivingPlayerWithinTreatingDistance()
+	{
+		PlayerManager playerManager = GetGame().GetPlayerManager();
+		if (!playerManager || !GetOwner())
+			return false;
+
+		array<int> playerIds = {};
+		playerManager.GetPlayers(playerIds);
+		foreach (int playerId : playerIds)
+		{
+			ChimeraCharacter character = ChimeraCharacter.Cast(playerManager.GetPlayerControlledEntity(playerId));
+			if (!character || character == GetOwner())
+				continue;
+
+			CharacterControllerComponent controller = character.GetCharacterController();
+			if (controller && controller.GetLifeState() == ECharacterLifeState.ALIVE && vector.DistanceSq(character.GetOrigin(), GetOwner().GetOrigin()) <= KDK_TREATING_MAX_DISTANCE_SQ)
+				return true;
 		}
 
 		return false;

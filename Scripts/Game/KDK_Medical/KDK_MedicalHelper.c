@@ -1,3 +1,10 @@
+enum KDK_EMedicalPatientState
+{
+	CRITICAL,
+	REVIVED_UNSTABLE,
+	REVIVED_STABLE
+}
+
 sealed class KDK_MedicalHelper
 {
 	static bool IsMedic(IEntity entity, array<SCR_ConsumableEffectBase> supplies = null)
@@ -55,19 +62,18 @@ sealed class KDK_MedicalHelper
 			return false;
 
 		bool severeBloodLoss = manager.GetBloodHitZone().GetDamageState() >= ACE_Medical_EBloodState.CLASS_3_HEMORRHAGE;
+		bool needsVolume = severeBloodLoss || manager.KDK_GetPatientState() == KDK_EMedicalPatientState.REVIVED_UNSTABLE;
 		SCR_EConsumableFailReason reason;
 		foreach (SCR_ConsumableEffectBase effect : supplies)
 		{
 			if (!effect)
 				continue;
 
-			if (severeBloodLoss)
-			{
-				if (effect.m_eConsumableType == SCR_EConsumableType.SALINE && effect.CanApplyEffect(patient, helper, reason))
-					return true;
+			if (needsVolume && effect.m_eConsumableType == SCR_EConsumableType.SALINE && effect.CanApplyEffect(patient, helper, reason))
+				return true;
 
+			if (severeBloodLoss)
 				continue;
-			}
 
 			switch (effect.m_eConsumableType)
 			{
@@ -138,6 +144,19 @@ sealed class KDK_MedicalHelper
 			return false;
 
 		return factionA.IsFactionFriendly(factionB);
+	}
+
+	static bool IsHostile(notnull IEntity victim, notnull Instigator instigator)
+	{
+		Faction victimFaction = SCR_FactionManager.SGetFaction(victim);
+		Faction attackerFaction;
+		IEntity attacker = instigator.GetInstigatorEntity();
+		if (attacker)
+			attackerFaction = SCR_FactionManager.SGetFaction(attacker);
+		else if (instigator.GetInstigatorPlayerID() > 0)
+			attackerFaction = SCR_FactionManager.SGetPlayerFaction(instigator.GetInstigatorPlayerID());
+
+		return victimFaction && attackerFaction && !victimFaction.IsFactionFriendly(attackerFaction);
 	}
 
 	static Instigator ResolveKillInstigator(notnull SCR_CharacterDamageManagerComponent damageManager)

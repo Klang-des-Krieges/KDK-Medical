@@ -274,21 +274,21 @@ modded class SCR_PlayerController : PlayerController
 		KDK_ApplyPainEffectTypeToHud();
 	}
 
-	void KDK_SendUnconsciousState(bool isCritical, int nearestResponderDistMeters, bool responderIsMedic, bool isBeingTreated, bool revived)
+	void KDK_SendUnconsciousState(bool isCritical, int nearestResponderDistMeters, bool responderIsMedic, bool isBeingTreated, int patientState)
 	{
 		if (!Replication.IsServer())
 			return;
 
 		if (GetGame().GetPlayerController() == this)
-			RpcDo_KDK_MedicalUnconsciousState(isCritical, nearestResponderDistMeters, responderIsMedic, isBeingTreated, revived);
+			RpcDo_KDK_MedicalUnconsciousState(isCritical, nearestResponderDistMeters, responderIsMedic, isBeingTreated, patientState);
 		else
-			Rpc(RpcDo_KDK_MedicalUnconsciousState, isCritical, nearestResponderDistMeters, responderIsMedic, isBeingTreated, revived);
+			Rpc(RpcDo_KDK_MedicalUnconsciousState, isCritical, nearestResponderDistMeters, responderIsMedic, isBeingTreated, patientState);
 	}
 
 	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
-	protected void RpcDo_KDK_MedicalUnconsciousState(bool isCritical, int nearestResponderDistMeters, bool responderIsMedic, bool isBeingTreated, bool revived)
+	protected void RpcDo_KDK_MedicalUnconsciousState(bool isCritical, int nearestResponderDistMeters, bool responderIsMedic, bool isBeingTreated, int patientState)
 	{
-		KDK_MedicalClientState.SetUnconsciousState(isCritical, nearestResponderDistMeters, responderIsMedic, isBeingTreated, revived);
+		KDK_MedicalClientState.SetUnconsciousState(isCritical, nearestResponderDistMeters, responderIsMedic, isBeingTreated, patientState);
 	}
 
 	void KDK_SendPostRevivePenalty(bool active, int remainingMs)

@@ -25,6 +25,14 @@ StringTable {
    Author "KDK"
    LastChanged "KDK"
   }
+  CustomStringTableItem "{6A7E4D1C8B2F950E}" {
+   Id "KDK-Medical_State_RevivedUnstable"
+   Target_en_us "Pulse restored: circulation still unstable"
+   Target_de_de "Puls vorhanden: Kreislauf noch instabil"
+   Modified 1797600000
+   Author "KDK"
+   LastChanged "KDK"
+  }
   CustomStringTableItem "{6A7E4D1C8B2F9504}" {
    Id "KDK-Medical_MedicDistance"
    Target_en_us "Nearest Medic: %1 m"
