@@ -1,8 +1,6 @@
 sealed class KDK_MedicalHud
 {
 	protected static const ResourceName UNCONSCIOUS_LAYOUT = "{6A7E4D1C8B2F9301}UI/layouts/KDK_Medical_UnconsciousHud.layout";
-	protected static const ResourceName TRIAGE_LAYOUT = "{6A7E4D1C8B2F9302}UI/layouts/KDK_Medical_TriageMarker.layout";
-	protected static const int MAX_TRIAGE_WIDGETS = 12;
 	protected static const int GIVEUP_COOLDOWN_MS = 2000;
 
 	protected static Widget s_wUnconsciousRoot;
@@ -17,7 +15,6 @@ sealed class KDK_MedicalHud
 	protected static SCR_ChimeraCharacter s_UnconsciousCharacter;
 	protected static bool s_bHudHidden;
 
-	protected static ref array<Widget> s_aTriageRoots = {};
 	protected static int s_iLastUpdateTick;
 	protected static float s_fHoldSeconds;
 	protected static int s_iLastGiveUpSentTick;
@@ -38,7 +35,6 @@ sealed class KDK_MedicalHud
 		if (!localChar)
 		{
 			HideUnconscious();
-			HideTriageMarkers();
 			s_fHoldSeconds = 0;
 			return;
 		}
@@ -47,7 +43,6 @@ sealed class KDK_MedicalHud
 		if (!controller)
 		{
 			HideUnconscious();
-			HideTriageMarkers();
 			s_fHoldSeconds = 0;
 			return;
 		}
@@ -62,17 +57,11 @@ sealed class KDK_MedicalHud
 				s_fHoldSeconds = 0;
 			}
 			UpdateUnconscious(hudManager, dt, nowTick);
-			HideTriageMarkers();
 			return;
 		}
 
 		HideUnconscious();
 		s_fHoldSeconds = 0;
-
-		if (lifeState == ECharacterLifeState.ALIVE && KDK_MedicalClientState.IsLocalMedic())
-			UpdateTriageMarkers(hudManager, localChar);
-		else
-			HideTriageMarkers();
 	}
 
 	static void Destroy()
@@ -93,13 +82,6 @@ sealed class KDK_MedicalHud
 		s_wStateAccent = null;
 		s_wDismissHint = null;
 
-		foreach (Widget w : s_aTriageRoots)
-		{
-			if (w)
-				w.RemoveFromHierarchy();
-		}
-
-		s_aTriageRoots.Clear();
 		s_iLastUpdateTick = 0;
 		s_fHoldSeconds = 0;
 	}
@@ -246,120 +228,13 @@ sealed class KDK_MedicalHud
 			s_fHoldSeconds = 0;
 			if (s_wGiveUpText)
 			{
-				int holdSecondsInt = Math.Round(holdDuration);
-				s_wGiveUpText.SetText(WidgetManager.Translate("#KDK-Medical_GiveUpHint", holdSecondsInt.ToString()));
+				s_wGiveUpText.SetText(WidgetManager.Translate("#KDK-Medical_GiveUpHint", holdDuration.ToString(-1, 1)));
 				s_wGiveUpText.SetColor(Color(1.0, 0.80, 0.25, 1.0));
 			}
 
 			if (s_wGiveUpBarBg)
 				s_wGiveUpBarBg.SetVisible(false);
 		}
-	}
-
-	protected static void HideTriageMarkers()
-	{
-		foreach (Widget w : s_aTriageRoots)
-		{
-			if (w)
-				w.SetVisible(false);
-		}
-	}
-
-	protected static void UpdateTriageMarkers(notnull SCR_HUDManagerComponent hudManager, notnull SCR_ChimeraCharacter localChar)
-	{
-		array<ref KDK_MedicalTriageEntry> entries = KDK_MedicalClientState.GetTriageEntries();
-		if (!entries || entries.IsEmpty())
-		{
-			HideTriageMarkers();
-			return;
-		}
-
-		WorkspaceWidget workspace = GetGame().GetWorkspace();
-		BaseWorld world = GetGame().GetWorld();
-		if (!workspace || !world)
-		{
-			HideTriageMarkers();
-			return;
-		}
-
-		int winWidth = workspace.GetWidth();
-		int winHeight = workspace.GetHeight();
-		float maxRadius = KDK_MedicalConfig.GetMedicCheckRadiusMeters();
-		vector localPos = localChar.GetOrigin();
-
-		int count = Math.Min(entries.Count(), MAX_TRIAGE_WIDGETS);
-		for (int i = 0; i < count; i++)
-		{
-			Widget root = EnsureTriageWidget(hudManager, i);
-			if (!root)
-				continue;
-
-			KDK_MedicalTriageEntry entry = entries[i];
-			float dist = vector.Distance(localPos, entry.m_vPosition);
-			if (dist > maxRadius)
-			{
-				root.SetVisible(false);
-				continue;
-			}
-
-			vector worldPos = entry.m_vPosition + Vector(0, 0.9, 0);
-			vector screenPos = workspace.ProjWorldToScreen(worldPos, world);
-			if (screenPos[2] <= 0)
-			{
-				root.SetVisible(false);
-				continue;
-			}
-
-			int px = workspace.DPIScale(screenPos[0]);
-			int py = workspace.DPIScale(screenPos[1]);
-			if (px < 0 || px > winWidth || py < 0 || py > winHeight)
-			{
-				root.SetVisible(false);
-				continue;
-			}
-
-			Widget markerBox = root.GetChildren();
-			if (markerBox)
-				FrameSlot.SetPos(markerBox, screenPos[0] - 32.0, screenPos[1] - 24.0);
-
-			TextWidget iconText = TextWidget.Cast(root.FindAnyWidget("TriageIcon"));
-			TextWidget distText = TextWidget.Cast(root.FindAnyWidget("TriageDistance"));
-			Color color = Color(0.95, 0.75, 0.20, 0.85);
-			if (entry.m_bBleeding)
-				color = Color(0.90, 0.22, 0.20, 0.85);
-
-			if (iconText)
-				iconText.SetColor(color);
-
-			if (distText)
-			{
-				distText.SetColor(color);
-				distText.SetText(WidgetManager.Translate("#KDK-Medical_TriageDistance", Math.Round(dist).ToString()));
-			}
-
-			root.SetVisible(true);
-		}
-
-		for (int j = count; j < s_aTriageRoots.Count(); j++)
-		{
-			if (s_aTriageRoots[j])
-				s_aTriageRoots[j].SetVisible(false);
-		}
-	}
-
-	protected static Widget EnsureTriageWidget(notnull SCR_HUDManagerComponent hudManager, int index)
-	{
-		while (s_aTriageRoots.Count() <= index)
-		{
-			Widget w = hudManager.CreateLayout(TRIAGE_LAYOUT, EHudLayers.LOW, 0);
-			if (!w)
-				return null;
-
-			w.SetVisible(false);
-			s_aTriageRoots.Insert(w);
-		}
-
-		return s_aTriageRoots[index];
 	}
 }
 

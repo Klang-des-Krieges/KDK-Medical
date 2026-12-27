@@ -295,23 +295,6 @@ modded class SCR_PlayerController : PlayerController
 		}
 	}
 
-	void KDK_SendTriageMarkers(bool isMedic, notnull array<float> flatCoords, notnull array<int> bleedingStates)
-	{
-		if (!Replication.IsServer())
-			return;
-
-		if (GetGame().GetPlayerController() == this)
-			RpcDo_KDK_MedicalTriageMarkers(isMedic, flatCoords, bleedingStates);
-		else
-			Rpc(RpcDo_KDK_MedicalTriageMarkers, isMedic, flatCoords, bleedingStates);
-	}
-
-	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
-	protected void RpcDo_KDK_MedicalTriageMarkers(bool isMedic, notnull array<float> flatCoords, notnull array<int> bleedingStates)
-	{
-		KDK_MedicalClientState.SetTriageMarkers(isMedic, flatCoords, bleedingStates);
-	}
-
 	protected void KDK_ApplyPainEffectTypeToHud()
 	{
 		SCR_HUDManagerComponent hudManager = SCR_HUDManagerComponent.Cast(FindComponent(SCR_HUDManagerComponent));

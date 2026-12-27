@@ -1,12 +1,10 @@
 sealed class KDK_MedicalServerManager
 {
 	protected static const int TICK_INTERVAL_MS = 500;
-	protected static const int MAX_TRIAGE_MARKERS = 12;
 
 	protected static ref KDK_MedicalServerManager s_Instance;
 	protected static bool s_bImmediateSyncQueued;
 
-	protected ref map<int, bool> m_mWasMedicSent = new map<int, bool>();
 	protected ref map<int, string> m_mLastUnconsciousSync = new map<int, string>();
 	protected ref map<int, int> m_mLastUnconsciousTick = new map<int, int>();
 
@@ -119,7 +117,6 @@ sealed class KDK_MedicalServerManager
 		array<bool> isMedicList = {};
 		array<ref array<SCR_ConsumableEffectBase>> supplyList = {};
 		array<bool> isCriticalList = {};
-		array<bool> isBleedingList = {};
 
 		foreach (int playerId : playerIds)
 		{
@@ -142,7 +139,6 @@ sealed class KDK_MedicalServerManager
 			bool medic = alive && KDK_MedicalHelper.IsMedic(ch, supplies);
 			supplyList.Insert(supplies);
 			bool critical = incap && dm.ACE_Medical_WasSecondChanceGranted();
-			bool bleeding = incap && dm.IsBleeding();
 
 			controllers.Insert(pc);
 			chars.Insert(ch);
@@ -152,7 +148,6 @@ sealed class KDK_MedicalServerManager
 			isIncapList.Insert(incap);
 			isMedicList.Insert(medic);
 			isCriticalList.Insert(critical);
-			isBleedingList.Insert(bleeding);
 		}
 
 		int count = controllers.Count();
@@ -198,26 +193,6 @@ sealed class KDK_MedicalServerManager
 				m_mLastUnconsciousSync.Remove(pid);
 				m_mLastUnconsciousTick.Remove(pid);
 			}
-
-			if (isMedicList[i])
-			{
-				array<float> flatCoords = {};
-				array<int> bleedingStates = {};
-				CollectTriageMarkers(i, count, chars, isCriticalList, isBleedingList, radiusSq, flatCoords, bleedingStates);
-				m_mWasMedicSent.Set(pid, true);
-				pc.KDK_SendTriageMarkers(true, flatCoords, bleedingStates);
-			}
-			else
-			{
-				bool wasMedic;
-				if (m_mWasMedicSent.Find(pid, wasMedic) && wasMedic)
-				{
-					m_mWasMedicSent.Set(pid, false);
-					array<float> emptyCoords = {};
-					array<int> emptyStates = {};
-					pc.KDK_SendTriageMarkers(false, emptyCoords, emptyStates);
-				}
-			}
 		}
 	}
 
@@ -257,71 +232,6 @@ sealed class KDK_MedicalServerManager
 			return -1;
 
 		return Math.Round(Math.Sqrt(bestSq));
-	}
-
-	protected void CollectTriageMarkers(
-		int medicIdx,
-		int count,
-		array<SCR_ChimeraCharacter> chars,
-		array<bool> isCriticalList,
-		array<bool> isBleedingList,
-		float radiusSq,
-		notnull array<float> flatCoords,
-		notnull array<int> bleedingStates)
-	{
-		if (radiusSq <= 0)
-			return;
-
-		SCR_ChimeraCharacter medic = chars[medicIdx];
-		vector medicOrigin = medic.GetOrigin();
-
-		array<int> candidateIndices = {};
-		array<float> candidateDistSq = {};
-
-		for (int j = 0; j < count; j++)
-		{
-			if (j == medicIdx || !isCriticalList[j])
-				continue;
-
-			SCR_ChimeraCharacter patient = chars[j];
-			if (!KDK_MedicalHelper.AreFriendly(medic, patient))
-				continue;
-
-			float distSq = vector.DistanceSq(medicOrigin, patient.GetOrigin());
-			if (distSq > radiusSq)
-				continue;
-
-			int insertAt = candidateIndices.Count();
-			for (int k = 0; k < candidateDistSq.Count(); k++)
-			{
-				if (distSq < candidateDistSq[k])
-				{
-					insertAt = k;
-					break;
-				}
-			}
-
-			candidateIndices.InsertAt(j, insertAt);
-			candidateDistSq.InsertAt(distSq, insertAt);
-
-			if (candidateIndices.Count() > MAX_TRIAGE_MARKERS)
-			{
-				candidateIndices.Resize(MAX_TRIAGE_MARKERS);
-				candidateDistSq.Resize(MAX_TRIAGE_MARKERS);
-			}
-		}
-
-		foreach (int idx : candidateIndices)
-		{
-			vector pos = chars[idx].GetOrigin();
-			flatCoords.Insert(pos[0]);
-			flatCoords.Insert(pos[1]);
-			flatCoords.Insert(pos[2]);
-			if (isBleedingList[idx])
-				bleedingStates.Insert(1);
-			else
-				bleedingStates.Insert(0);
-		}
 	}
 }
 

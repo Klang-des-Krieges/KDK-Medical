@@ -20,7 +20,6 @@
 - Puls und Blutdruck können am Patienten überprüft werden.
 - Alle Spieler können Medikamente im Arsenal beziehen und verabreichen. In der Kategorie „ALL“ des WCS-Loadout-Editors stehen die zusätzlichen Medikamente am Ende.
 - Sanitäter wenden Verbände, Tourniquets, Kochsalzlösung, Epinephrin und das MedicalKit mit anderthalbfacher Geschwindigkeit an.
-- Sanitäter sehen im Umkreis von 150 Metern dezente 3D-Markierungen für kritisch verletzte Verbündete, farblich getrennt nach blutend und stabilisiert.
 - Nach einer Wiederbelebung aus dem kritischen Zustand bestehen für 60 Sekunden Schmerzen und ein Ausdauermalus. Eine Folgebehandlung durch einen Sanitäter mit Morphin und dem MedicalKit hebt den Malus vorzeitig auf.
 - Bewusstlose Spieler lassen sich in eine Seiten- oder Rückenlage umlagern. Das medizinische Radialmenü steht über Strg + H bereit. Medizinischer Müll bleibt nach Behandlungen nicht liegen.
 
@@ -29,4 +28,4 @@
 - Im kritischen Zustand (Zweite Chance) zeigt eine kompakte Anzeige den Zustand, die Entfernung zum nächsten verbündeten Sanitäter oder, falls keiner in Reichweite ist, zum nächsten Helfer mit passenden Vorräten, eine laufende Behandlung und die Restzeit bis zum Aufgeben. Die Anzeige sitzt über dem Kompass, hebt hervor, wann das Aufgeben möglich ist, und lässt sich mit der Leertaste oder der A-Taste am Controller aus- und wieder einblenden.
 - Ist weder ein verbündeter Sanitäter noch ein Helfer mit passenden Vorräten innerhalb von 150 Metern, ist das Aufgeben sofort freigeschaltet. Sonst beträgt die Sperre 15 Sekunden. Das gilt nur im kritischen Zustand.
 - Bei normaler Ohnmacht zeigt KDK-Medical keine Anzeige und kein Aufgeben per Feuertaste. Der Respawn im Pausemenü ist wie in KDK-Core 30 Sekunden nach dem Niederschlag freigeschaltet.
-- Im kritischen Zustand ist nach Ablauf der Sperre das Aufgeben durch dreisekündiges Halten der Feuertaste oder der linken Maustaste möglich. Das gilt auch bei ausgeblendeter Anzeige. Der Respawn im Pausemenü beendet die Ohnmacht ebenfalls. Der Abschuss zählt dabei für den ursprünglichen Angreifer.
+- Im kritischen Zustand ist nach Ablauf der Sperre das Aufgeben durch anderthalbsekündiges Halten der Feuertaste oder der linken Maustaste möglich. Das gilt auch bei ausgeblendeter Anzeige. Der Respawn im Pausemenü beendet die Ohnmacht ebenfalls. Der Abschuss zählt dabei für den ursprünglichen Angreifer.

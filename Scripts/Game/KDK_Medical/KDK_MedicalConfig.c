@@ -29,7 +29,7 @@ sealed class KDK_MedicalConfigData
 
 	int criticalTimeoutSeconds = 300;
 	int criticalGiveUpDelaySeconds = 15;
-	float giveUpHoldSeconds = 3.0;
+	float giveUpHoldSeconds = 1.5;
 	float cprSuccessCheckTimeoutSeconds = 20.0;
 	float medicCheckRadiusMeters = 150.0;
 	float medicTreatmentSpeedMultiplier = 1.5;
@@ -128,7 +128,7 @@ sealed class KDK_MedicalConfig
 	protected static bool s_bAceApplied;
 	protected static bool s_bClientSynced;
 	protected static int s_iClientCriticalGiveUpDelaySeconds = 15;
-	protected static float s_fClientGiveUpHoldSeconds = 3.0;
+	protected static float s_fClientGiveUpHoldSeconds = 1.5;
 	protected static float s_fClientMedicCheckRadiusMeters = 150.0;
 	protected static float s_fClientMedicTreatmentSpeedMultiplier = 1.5;
 	protected static float s_fClientPostReviveStaminaDrainMultiplier = 1.5;

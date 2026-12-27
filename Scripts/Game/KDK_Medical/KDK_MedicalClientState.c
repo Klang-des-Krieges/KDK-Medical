@@ -1,9 +1,3 @@
-sealed class KDK_MedicalTriageEntry
-{
-	vector m_vPosition;
-	bool m_bBleeding;
-}
-
 sealed class KDK_MedicalClientState
 {
 	protected static bool s_bHasUnconsciousSync;
@@ -16,9 +10,6 @@ sealed class KDK_MedicalClientState
 
 	protected static bool s_bPostRevivePenaltyActive;
 	protected static int s_iPostReviveEndTick;
-
-	protected static bool s_bIsLocalMedic;
-	protected static ref array<ref KDK_MedicalTriageEntry> s_aTriageEntries = {};
 
 	static void SetUnconsciousState(bool isCritical, int nearestResponderDistMeters, bool responderIsMedic, bool isBeingTreated, int lockRemainingMs)
 	{
@@ -115,37 +106,5 @@ sealed class KDK_MedicalClientState
 		}
 
 		return true;
-	}
-
-	static void SetTriageMarkers(bool isMedic, notnull array<float> flatCoords, notnull array<int> bleedingStates)
-	{
-		s_bIsLocalMedic = isMedic;
-		s_aTriageEntries.Clear();
-
-		if (!isMedic)
-			return;
-
-		int entryCount = bleedingStates.Count();
-		if (flatCoords.Count() < entryCount * 3)
-			entryCount = flatCoords.Count() / 3;
-
-		for (int i = 0; i < entryCount; i++)
-		{
-			KDK_MedicalTriageEntry entry = new KDK_MedicalTriageEntry();
-			int baseIdx = i * 3;
-			entry.m_vPosition = Vector(flatCoords[baseIdx], flatCoords[baseIdx + 1], flatCoords[baseIdx + 2]);
-			entry.m_bBleeding = bleedingStates[i] != 0;
-			s_aTriageEntries.Insert(entry);
-		}
-	}
-
-	static bool IsLocalMedic()
-	{
-		return s_bIsLocalMedic;
-	}
-
-	static array<ref KDK_MedicalTriageEntry> GetTriageEntries()
-	{
-		return s_aTriageEntries;
 	}
 }
