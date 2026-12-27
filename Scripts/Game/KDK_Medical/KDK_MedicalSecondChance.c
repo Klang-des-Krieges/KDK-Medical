@@ -25,8 +25,6 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 	protected float m_fKDK_LastOverkillTimeMS = -float.INFINITY;
 	protected float m_fKDK_ExplosiveBurstWindowEndMS = -float.INFINITY;
 	protected float m_fKDK_ExplosiveBurstAccumulated = 0;
-	protected float m_fKDK_ImpactDamage = 0;
-	protected EDamageType m_eKDK_ImpactType;
 	protected float m_fKDK_CriticalLastUpdateMS = -float.INFINITY;
 	protected float m_fKDK_CriticalUntreatedMS = 0;
 	protected bool m_bKDK_KillRequested = false;
@@ -40,12 +38,6 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 	override bool HijackDamageHandling(notnull BaseDamageContext damageContext)
 	{
 		bool hijacked = super.HijackDamageHandling(damageContext);
-
-		if (Replication.IsServer() && !hijacked)
-		{
-			m_fKDK_ImpactDamage = damageContext.damageValue;
-			m_eKDK_ImpactType = damageContext.damageType;
-		}
 
 		if (Replication.IsServer() && !hijacked && damageContext.damageValue > 0 && damageContext.instigator)
 		{
@@ -115,12 +107,12 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 			return;
 		}
 
-		if ((dmgType == EDamageType.KINETIC || dmgType == EDamageType.INCENDIARY) && config.overkillHeavyKineticEnabled)
+		if (dmgType == EDamageType.KINETIC && config.overkillHeavyKineticEnabled)
 		{
-			if (dmgType == m_eKDK_ImpactType && m_fKDK_ImpactDamage >= config.overkillDamageThreshold)
+			if (effectiveHealthDamage >= config.overkillDamageThreshold || damageContext.damageValue >= config.overkillDamageThreshold)
 			{
 				m_fKDK_LastOverkillTimeMS = worldTime;
-				KDK_MedicalConfig.Log(string.Format("Overkill durch schweres Kaliber (Roh=%1, Schwelle=%2)", m_fKDK_ImpactDamage, config.overkillDamageThreshold));
+				KDK_MedicalConfig.Log(string.Format("Overkill durch schweres Kaliber (Effektiv=%1, Roh=%2, Schwelle=%3)", effectiveHealthDamage, damageContext.damageValue, config.overkillDamageThreshold));
 			}
 		}
 	}
