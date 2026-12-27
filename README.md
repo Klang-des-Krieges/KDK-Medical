@@ -6,7 +6,7 @@
 - Tödliche Treffer an jedem Körperteil außer dem Kopf versetzen Spieler in einen kritischen Zustand statt in den sofortigen Tod. Kopftreffer und tödliche Stürze töten direkt.
 - Ein tödlicher Treffer auf einen bereits bewusstlosen Spieler tötet. Nach dem Aufwachen ist eine erneute Zweite Chance möglich.
 - Schwere Explosionen, schwere Kaliber, Hohlladungstreffer, Feuertod und tödliche Fahrzeugkollisionen umgehen die Zweite Chance und töten sofort. Leuchtspur- und Brandmunition gilt nicht als Feuertod.
-- Den Abschuss erhält, wer den kritischen Zustand verursacht hat. Beim Aufgeben und beim Ablauf der Zeit gilt das immer. Ein anderer Gegner oder ein Game Master, der dem Patienten den Rest gibt, erhält den Abschuss selbst. Ein Verbündeter erhält ihn, wenn er den letzten echten Schaden verursacht hat und der Patient danach nicht von jemand anderem geheilt wurde.
+- Den Abschuss erhält, wer den kritischen Zustand verursacht hat. Beim Aufgeben und beim Ablauf der Zeit gilt das immer. Ein anderer Gegner oder ein Game Master, der dem Patienten den Rest gibt, erhält den Abschuss selbst. Tötet ein Treffer eines Verbündeten den Patienten, erhält der Verbündete den Abschuss.
 - KI-Soldaten sterben ohne Zweite Chance wie im Basisspiel.
 - Tourniquets stoppen Blutungen nahezu vollständig.
 - Ein visueller Schmerzeffekt tritt nur nach dem Erwachen aus einem kritischen Zustand auf.
