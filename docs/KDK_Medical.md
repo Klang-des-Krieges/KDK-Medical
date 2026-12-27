@@ -8,29 +8,36 @@
 
 Beim Serverstart lädt `KDK_MedicalConfig.c` die Datei `$profile:KDK_Medical.json` (bzw. legt sie mit den Standardwerten neu an) und überträgt die ACE-Parameter über `ACE_SettingsHelper` auf `ACE_Medical_Core_Settings`. Änderungen greifen nach einem Server-Neustart.
 
-Wichtige Standardwerte:
+Wichtige Standardwerte. Werte außerhalb des erlaubten Bereichs setzt der Server beim Laden auf die nächste Grenze:
 
-| Schlüssel | Standard | Wirkung |
-| --- | --- | --- |
-| `defaultResilienceRegenScale` | `1.0` | Normales Aufwachen aus Ohnmacht wie in Vanilla |
-| `secondChanceResilienceRegenScale` | `0.0` | ACE-Core-Wert. Circulation regelt die Erholung nach Herzstillstand |
-| `bleedingRateScale` / `bloodRegenScale` / `resilienceDamageScale` | `1.0` | Multiplikatoren für Blutung, Blutregeneration und Resilienzschaden |
-| `bleedOutForPlayersEnabled` | `true` | Verbluten für Spieler aktiv |
-| `minHealthScaledForEpinephrine` | `0.33` | ACE-Core-Wert ohne Einfluss auf den Circulation-Injektor |
-| `medicalKitMaxHealScaled` / `medicalKitHealingPerExecution` | `1.0` / `10.0` | MedicalKit heilt überall bis 100 % |
-| `secondChanceOnHead` / `Chest` / `Abdomen` | `0.0` / `1.0` / `1.0` | Zweite Chance bei Brust/Bauch, nicht bei Kopf |
-| `secondChanceForFallDamageEnabled` / `secondChanceForAIEnabled` | `false` | Keine Zweite Chance bei Stürzen oder KI |
-| `litterEnabled` | `false` | Medizinischer Müll deaktiviert |
-| `painScreenEffectType` | `"WHITE_FLASH"` | Schmerz-Effekt (nur nach Second-Chance-Wiederbelebung sichtbar) |
-| `overkillDamageThreshold` | `300.0` | Schadensschwelle für sofortigen Tod ohne Zweite Chance |
-| `criticalTimeoutSeconds` | `300` | Automatischer Tod nach 5 Minuten ohne Behandlung im kritischen Zustand, `0` schaltet das ab |
-| `criticalGiveUpDelaySeconds` | `15` | Sperrzeit für Aufgeben im kritischen Zustand |
-| `giveUpHoldSeconds` | `1.5` | Haltezeit der Feuertaste zum Aufgeben |
-| `cprSuccessCheckTimeoutSeconds` | `20.0` | Sekunden zwischen den Erfolgsprüfungen der Reanimation (ACE: 22) |
-| `medicCheckRadiusMeters` | `150.0` | Suchradius für Sanitäter und Helfer |
-| `medicTreatmentSpeedMultiplier` | `1.5` | Behandlungsgeschwindigkeit für Sanitäter |
-| `postRevivePenaltyDurationSeconds` | `60.0` | Dauer des Nachwirkungs-Malus nach kritischer Wiederbelebung |
-| `postReviveStaminaDrainMultiplier` / `postReviveInitialStaminaCap` | `1.5` / `0.45` | Ausdauerverbrauch und maximale Startausdauer im Malus |
+| Schlüssel | Standard | Erlaubt | Wirkung |
+| --- | --- | --- | --- |
+| `defaultResilienceRegenScale` | `1.0` | `0`–`10` | Normales Aufwachen aus Ohnmacht wie in Vanilla |
+| `secondChanceResilienceRegenScale` | `0.0` | `0`–`10` | ACE-Core-Wert. Circulation regelt die Erholung nach Herzstillstand |
+| `bleedingRateScale` / `bloodRegenScale` / `resilienceDamageScale` | `1.0` | `0`–`10` | Multiplikatoren für Blutung, Blutregeneration und Resilienzschaden |
+| `maxTotalBleedingRate` | `-1.0` | ab `-1` | Höchste gesamte Blutungsrate in ml/s, negativ = unbegrenzt |
+| `bleedOutForPlayersEnabled` | `true` | | Verbluten für Spieler aktiv |
+| `minHealthScaledForEpinephrine` | `0.33` | `0`–`1` | ACE-Core-Wert ohne Einfluss auf den Circulation-Injektor |
+| `medicalKitMaxHealScaled` | `1.0` | `0`–`1` | MedicalKit heilt überall bis 100 % |
+| `medicalKitHealingPerExecution` | `10.0` | `0`–`100` | Heilung des MedicalKits pro Durchgang |
+| `defaultSecondChance` | `1.0` | `0`–`1` | Zweite Chance an Armen, Beinen, Hüfte und Hals |
+| `secondChanceOnHead` / `secondChanceOnChest` / `secondChanceOnAbdomen` | `0.0` / `1.0` / `1.0` | `0`–`1` | Zweite Chance an Kopf, Brust und Bauch |
+| `secondChanceForFallDamageEnabled` / `secondChanceForAIEnabled` | `false` | | Keine Zweite Chance bei Stürzen oder KI |
+| `playerCannotDie` | `false` | | ACE-Core-Schalter: Spieler sterben nicht |
+| `litterEnabled` | `false` | | Medizinischer Müll deaktiviert |
+| `litterCleanUpTime` | `600.0` | `0`–`3600` | Sekunden, bis Müll entfernt wird |
+| `painScreenEffectType` | `"WHITE_FLASH"` | `NONE`, `WHITE_FLASH`, `GREY_FLASH`, `CHROMATIC_ABERRATION`, `RADIAL_BLUR` | Schmerz-Effekt (nur nach Second-Chance-Wiederbelebung sichtbar) |
+| `overkillDamageThreshold` | `300.0` | `50`–`10000` | Schadensschwelle für sofortigen Tod ohne Zweite Chance |
+| `overkillExplosiveEnabled` / `overkillHeavyKineticEnabled` / `overkillFireEnabled` / `overkillCollisionEnabled` | `true` | | Schaltet die einzelnen Overkill-Regeln |
+| `criticalTimeoutSeconds` | `300` | `0`–`3600` | Automatischer Tod nach 5 Minuten ohne Behandlung im kritischen Zustand, `0` schaltet das ab |
+| `criticalGiveUpDelaySeconds` | `15` | `0`–`600` | Sperrzeit für Aufgeben im kritischen Zustand |
+| `giveUpHoldSeconds` | `1.5` | `0.5`–`10` | Haltezeit der Feuertaste zum Aufgeben |
+| `cprSuccessCheckTimeoutSeconds` | `20.0` | `1`–`300` | Sekunden zwischen den Erfolgsprüfungen der Reanimation (ACE: 22) |
+| `medicCheckRadiusMeters` | `150.0` | `0`–`1000` | Suchradius für Sanitäter und Helfer |
+| `medicTreatmentSpeedMultiplier` | `1.5` | `0.1`–`10` | Behandlungsgeschwindigkeit für Sanitäter |
+| `postRevivePenaltyDurationSeconds` | `60.0` | `0`–`3600` | Dauer des Nachwirkungs-Malus nach kritischer Wiederbelebung |
+| `postReviveStaminaDrainMultiplier` | `1.5` | `1`–`10` | Ausdauerverbrauch im Malus |
+| `postReviveInitialStaminaCap` | `0.45` | `0`–`1` | Maximale Startausdauer im Malus |
 
 ## Blut und Medikamente
 
@@ -40,33 +47,34 @@ Wichtige Standardwerte:
 
 ## Second Chance, Overkill und Timeout
 
+- **Zweite Chance**: Sie gilt für tödliche Treffer an jedem Körperteil außer dem Kopf. Brust und Bauch haben eigene Werte. Arme, Beine, Hüfte und Hals nutzen `defaultSecondChance`. Wer länger als eine Sekunde bewusstlos ist, stirbt durch den nächsten tödlichen Treffer.
 - **Wiederholbare Zweite Chance**: ACE setzt beim Erwachen (`ALIVE`) den Second-Chance-Verlauf zurück, sodass jeder spätere tödliche Treffer erneut in den kritischen Zustand führen kann.
 - **Overkill-Bypass** (`KDK_MedicalSecondChance.c`), geprüft auf dem Server:
-  - Kinetische Treffer (schwere Kaliber, Fahrzeugwaffen, Hohlladungsstrahlen), Schalter `overkillHeavyKineticEnabled`: Der wirksame Schaden an der Gesundheit (nach Trefferzone und Panzerung) erreicht `overkillDamageThreshold`.
+  - Kinetische Treffer (schwere Kaliber, Fahrzeugwaffen, Hohlladungsstrahlen), Schalter `overkillHeavyKineticEnabled`: Der wirksame Schaden an der Gesundheit (nach Trefferzone und Panzerung) oder der dort ankommende Rohwert erreicht `overkillDamageThreshold`.
   - Explosionen und Splitter: Der wirksame Schaden (Einzelschaden oder Summe innerhalb von 150 ms) erreicht `overkillDamageThreshold`.
-  - Tödlicher Feuerschaden (`FIRE` und Brandschaden über Zeit) sowie tödliche Fahrzeugkollisionen (`COLLISION` auf physische HitZones). Der einmalige Brandschaden beim Einschlag (`INCENDIARY`, z. B. Leuchtspur- oder Brandmunition) führt unabhängig von seiner Höhe nie zum sofortigen Tod.
+  - Feuerschaden (`FIRE` und Brandschaden über Zeit) sowie Fahrzeugkollisionen (`COLLISION` auf physische HitZones), wenn sie tödlich sind oder `overkillDamageThreshold` erreichen. Der einmalige Brandschaden beim Einschlag (`INCENDIARY`, z. B. Leuchtspur- oder Brandmunition) führt unabhängig von seiner Höhe nie zum sofortigen Tod.
   - In diesen Fällen gibt `ACE_Medical_IsSecondChanceEnabled()` `false` zurück und tötet sofort.
 - **5-Minuten-Timeout**: `KDK_MedicalServerManager.c` beendet kritische Zustände automatisch, wenn der Patient insgesamt `criticalTimeoutSeconds` lang nicht behandelt wurde. Während einer Behandlung pausiert die Zeit und läuft danach weiter. Nach einer erfolgreichen Reanimation endet sie ganz.
-- **Kill-Zurechnung**: `m_KDK_DownedInstigator` speichert den Angreifer, der den Spieler niedergestreckt hat. Er bekommt den Abschuss auch bei Selbstschaden, Verbluten, Aufgeben, Timeout oder wenn eine Heilung den Instigator überschrieben hat. Verursacht ein Verbündeter den letzten echten Schaden und stirbt der Patient daran, zählt der Abschuss für diesen Verbündeten (Teamkill). Aufgeben und Timeout zählen immer für den ursprünglichen Angreifer. So ordnen `KDK_Stat_Log`, `KDK_Equipment_Stats`, `KDK_Round_Events_Combat` und `KDK-Leaderboard` den Abschuss zu.
+- **Kill-Zurechnung**: `m_KDK_DownedInstigator` speichert den Angreifer, der den Spieler niedergestreckt hat. Er bekommt den Abschuss, auch bei Selbstschaden, Verbluten oder wenn eine Heilung den Instigator überschrieben hat. Gibt ein anderer Gegner dem Patienten den Rest, bekommt dieser den Abschuss. Ein Verbündeter bekommt ihn (Teamkill), wenn er den letzten echten Schaden vor dem Tod verursacht hat, auch wenn der Patient danach verblutet. Aufgeben und Timeout zählen immer für den ursprünglichen Angreifer. So ordnen `KDK_Stat_Log`, `KDK_Equipment_Stats`, `KDK_Round_Events_Combat` und `KDK-Leaderboard` den Abschuss zu.
 - **Protokoll bei Umgehung der Sperre**: Stirbt ein Spieler im kritischen Zustand während der laufenden Aufgeben-Sperre, ohne dass `Kill()` aufgerufen wurde (kein Schaden, Verbluten, Timeout oder gültiges Aufgeben), schreibt der Server eine Warnung mit der Spieler-ID ins Log. Es gibt keine Strafe.
 
 ## Sanitäter-Rolle und Nachwirkung
 
 - **Sanitäter-Prüfung** (`KDK_MedicalHelper.c`): Als Sanitäter gilt, wer ein MedicalKit im Inventar oder in der Hand trägt. Neben Gegenständen mit `ACE_Medical_MedicalKitInventoryStorageComponent` zählen auch die beiden Standard-MedicalKits der USA und der UdSSR, falls die ACE-Komponente fehlt. `SCR_EGroupRole.MEDIC` wird ignoriert.
-- **Helfer-Suche** (`KDK_MedicalServerManager.c`): Der Server sucht im 150-m-Radius um jeden kritischen Patienten nach lebenden Verbündeten. Ein Sanitäter hat Vorrang vor einem näheren Helfer. Wer den Patienten gerade behandelt, zählt immer als Helfer, auch ohne passende Vorräte und bei Radius `0`. Findet die Suche während einer Behandlung niemanden, meldet sie einen Helfer in 0 m Abstand. Inventare werden nur geprüft, wenn jemand kritisch ist, und nur bei Verbündeten im Radius. Das Ergebnis pro Spieler gilt 2 Sekunden.
+- **Helfer-Suche** (`KDK_MedicalServerManager.c`): Der Server sucht im 150-m-Radius um jeden kritischen Patienten nach lebenden verbündeten Spielern. Ein Sanitäter hat Vorrang vor einem näheren Helfer. Wer den Patienten gerade behandelt, zählt immer als Helfer, auch ohne passende Vorräte und bei Radius `0`. Findet die Suche während einer Behandlung niemanden, meldet sie einen Helfer in 0 m Abstand. Inventare werden nur geprüft, wenn jemand kritisch ist, und nur bei Verbündeten im Radius. Das Ergebnis pro Spieler gilt 2 Sekunden.
 - Alle Spieler können die Medikamente im Arsenal beziehen und anwenden. Epinephrin kann auch bei Herzstillstand verabreicht werden und beschleunigt die Erfolgsprüfung der Reanimation um bis zu 50 Prozent.
 - **Behandlungsgeschwindigkeit**: Sanitäter behandeln mit Faktor `1.5` bei Verbänden, Tourniquets, Kochsalzlösung, Epinephrin und `SCR_HealSupportStationAction`.
-- **Nachwirkungs-Malus** (`KDK_MedicalPostRevive.c`): Nach einem Second-Chance-Revive bleiben für 60 s Schmerzen (Schmerz-HitZone auf max. 0,30 skaliert) und ein erhöhter Ausdauerverbrauch aktiv. Wendet ein Sanitäter anschließend Morphin und das MedicalKit an, endet der Malus sofort.
+- **Nachwirkungs-Malus** (`KDK_MedicalPostRevive.c`): Nach dem Aufwachen aus dem kritischen Zustand bleiben für 60 s Schmerzen (Schmerz-HitZone auf max. 0,30 skaliert) und ein erhöhter Ausdauerverbrauch aktiv. Wendet ein Sanitäter anschließend Morphin und das MedicalKit an, endet der Malus sofort. Bei voller Gesundheit reicht Morphin.
 
 ## Aufgeben und `KDK_Respawn_Logic.c`
 
 - `KDK_MedicalGiveUp.c` erweitert `SCR_CharacterControllerComponent::KDK_GetRespawnBlockRemainingMs()` aus `KDK-Core`:
   - Nur im kritischen Zustand (Zweite Chance) gilt die KDK-Medical-Sperre: Ohne verbündeten Sanitäter oder Helfer mit passenden Vorräten im 150-m-Radius ist Aufgeben sofort möglich (`0 ms`), sonst beträgt die Sperre `15 s`. Während einer Behandlung gilt der Behandelnde als Helfer. Länger als 15 Sekunden sperrt auch eine Behandlung nicht.
   - Bei normaler Ohnmacht gilt unverändert der Wert aus `KDK-Core` (Respawn im Pausemenü `30 s` nach dem Niederschlag).
-- `SCR_RespawnComponent::RequestPlayerSuicide()` leitet nur im kritischen Zustand auf den Server-RPC `KDK_RequestGiveUp` auf `SCR_PlayerController` um statt `ForceDeath()` aufzurufen. Der Server lehnt den RPC bei nicht kritischen Spielern ab. Den kritischen Zustand sendet der Server nur für kritische Patienten. Endet er, folgt einmal die Meldung „nicht kritisch“. Lebt der lokale Charakter, verwirft der Client einen kritischen Zustand, der älter als 2 Sekunden ist.
+- `SCR_RespawnComponent::RequestPlayerSuicide()` leitet nur im kritischen Zustand auf den Server-RPC `KDK_RequestGiveUp` auf `SCR_PlayerController` um statt `ForceDeath()` aufzurufen. Der Server lehnt den RPC bei nicht kritischen Spielern und während der Sperre ab. Pro Spieler bearbeitet er höchstens eine Anfrage je 500 ms, weitere verwirft er. Den kritischen Zustand sendet der Server nur für kritische Patienten. Endet er, folgt einmal die Meldung „nicht kritisch“. Lebt der lokale Charakter, verwirft der Client einen kritischen Zustand, der älter als 2 Sekunden ist.
 - Das Bewusstlos-HUD (`KDK_Medical_UnconsciousHud.layout`) erscheint nur im kritischen Zustand und sitzt am unteren Bildschirmrand, mittig und knapp oberhalb des Kompasses von COALITIONSquadInterface. Von oben nach unten zeigt es den Zustand (kritisch in Rot; nach erfolgreicher Reanimation „Puls stabil: Aufwachen …“ in Grün; der schmale obere Rand hat dieselbe Farbe), die Aufgeben-Zeile, den Abstand zum nächsten verbündeten Sanitäter (ersatzweise zum nächsten geeigneten Helfer), den Hinweis „Wird behandelt …“ und eine dezente Hinweiszeile zum Ausblenden. Die Aufgeben-Zeile ist gelb hervorgehoben, sobald das Aufgeben möglich ist („Aufgeben möglich: Feuertaste 1.5s halten“, `CharacterFire`). Während der Sperre steht dort grau der Countdown. Beim Halten der Feuertaste erscheint der Fortschrittsbalken mittig unter der Aufgeben-Zeile. Zwei helle Striche markieren Anfang und Ende (0 und 100 %).
 - Die Aktion `KDK_MedicalDismissHud` (Leertaste oder A am Controller, Kontext `KDK_MedicalHudContext`) blendet die Anzeige aus und beim nächsten Drücken wieder ein. Die Hinweiszeile nennt je nach zuletzt genutztem Gerät die passende Taste. Bei einer erneuten kritischen Ohnmacht erscheint die Anzeige wieder.
-- Zum Aufgeben zählt die Feuertaste (`CharacterFire`) oder die linke Maustaste (`MouseLeft`), auch bei ausgeblendeter Anzeige. Die Haltezeit zählt erst, nachdem die Taste seit Beginn des kritischen Zustands einmal losgelassen wurde, ebenso nach jeder Sperre und nach einem geöffneten Menü. Solange die Haltezeit zählt, ist die Anzeige mit Fortschrittsbalken auch dann sichtbar, wenn sie ausgeblendet wurde. Loslassen oder Öffnen eines Menüs setzt die Haltezeit zurück. Bei geöffnetem Menü reagiert die Anzeige auf keine Eingaben. Aufgeben bleibt auch bei stabilem Puls möglich.
+- Zum Aufgeben zählt die Feuertaste (`CharacterFire`) oder die linke Maustaste (`MouseLeft`), auch bei ausgeblendeter Anzeige. Die Haltezeit zählt erst, nachdem die Taste seit Beginn des kritischen Zustands einmal kurz (150 ms) losgelassen wurde, ebenso nach jeder Sperre und nach einem geöffneten Menü. Solange die Haltezeit zählt, ist die Anzeige mit Fortschrittsbalken auch dann sichtbar, wenn sie ausgeblendet wurde. Loslassen oder Öffnen eines Menüs setzt die Haltezeit zurück. Bei geöffnetem Menü reagiert die Anzeige auf keine Eingaben. Aufgeben bleibt auch bei stabilem Puls möglich.
 - Bei Blutverlust der Klasse III oder IV zählen Helfer ohne MedicalKit nur mit anwendbarer Kochsalzlösung. Das gilt auch bei stabilem Kreislauf oder gleichzeitiger Blutung. Bei geringerem Blutverlust zählen Riechsalz bei stabilem Kreislauf, Verbände bei Blutungen und Tourniquets bei einer dafür geeigneten Extremitätenblutung. Bereits angelegte Tourniquets und laufende Infusionen zählen nicht.
 - Lokalisierung: Deutsch (`de_de`) und Englisch (`en_us` / Fallback) in `Language/KDK_Medical_Translations.st`.
 

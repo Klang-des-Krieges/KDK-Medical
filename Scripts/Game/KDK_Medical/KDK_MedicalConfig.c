@@ -39,65 +39,34 @@ sealed class KDK_MedicalConfigData
 
 	void Validate()
 	{
-		if (defaultResilienceRegenScale < 0)
-			defaultResilienceRegenScale = 0;
-
-		if (secondChanceResilienceRegenScale < 0)
-			secondChanceResilienceRegenScale = 0;
-
-		if (resilienceDamageScale < 0)
-			resilienceDamageScale = 0;
-
-		if (bleedingRateScale < 0)
-			bleedingRateScale = 0;
-
-		if (bloodRegenScale < 0)
-			bloodRegenScale = 0;
+		defaultResilienceRegenScale = Math.Clamp(defaultResilienceRegenScale, 0.0, 10.0);
+		secondChanceResilienceRegenScale = Math.Clamp(secondChanceResilienceRegenScale, 0.0, 10.0);
+		resilienceDamageScale = Math.Clamp(resilienceDamageScale, 0.0, 10.0);
+		bleedingRateScale = Math.Clamp(bleedingRateScale, 0.0, 10.0);
+		bloodRegenScale = Math.Clamp(bloodRegenScale, 0.0, 10.0);
 
 		if (maxTotalBleedingRate < -1.0)
 			maxTotalBleedingRate = -1.0;
 
 		minHealthScaledForEpinephrine = Math.Clamp(minHealthScaledForEpinephrine, 0.0, 1.0);
 		medicalKitMaxHealScaled = Math.Clamp(medicalKitMaxHealScaled, 0.0, 1.0);
-
-		if (medicalKitHealingPerExecution < 0)
-			medicalKitHealingPerExecution = 0;
+		medicalKitHealingPerExecution = Math.Clamp(medicalKitHealingPerExecution, 0.0, 100.0);
 
 		defaultSecondChance = Math.Clamp(defaultSecondChance, 0.0, 1.0);
 		secondChanceOnHead = Math.Clamp(secondChanceOnHead, 0.0, 1.0);
 		secondChanceOnChest = Math.Clamp(secondChanceOnChest, 0.0, 1.0);
 		secondChanceOnAbdomen = Math.Clamp(secondChanceOnAbdomen, 0.0, 1.0);
 
-		if (litterCleanUpTime < 0)
-			litterCleanUpTime = 0;
-
-		if (overkillDamageThreshold < 0)
-			overkillDamageThreshold = 0;
-
-		if (criticalTimeoutSeconds < 0)
-			criticalTimeoutSeconds = 0;
-
-		if (criticalGiveUpDelaySeconds < 0)
-			criticalGiveUpDelaySeconds = 0;
-
-		if (giveUpHoldSeconds < 0.5)
-			giveUpHoldSeconds = 0.5;
-
-		if (cprSuccessCheckTimeoutSeconds < 1.0)
-			cprSuccessCheckTimeoutSeconds = 1.0;
-
-		if (medicCheckRadiusMeters < 0)
-			medicCheckRadiusMeters = 0;
-
-		if (medicTreatmentSpeedMultiplier < 0.1)
-			medicTreatmentSpeedMultiplier = 0.1;
-
-		if (postRevivePenaltyDurationSeconds < 0)
-			postRevivePenaltyDurationSeconds = 0;
-
-		if (postReviveStaminaDrainMultiplier < 1.0)
-			postReviveStaminaDrainMultiplier = 1.0;
-
+		litterCleanUpTime = Math.Clamp(litterCleanUpTime, 0.0, 3600.0);
+		overkillDamageThreshold = Math.Clamp(overkillDamageThreshold, 50.0, 10000.0);
+		criticalTimeoutSeconds = Math.ClampInt(criticalTimeoutSeconds, 0, 3600);
+		criticalGiveUpDelaySeconds = Math.ClampInt(criticalGiveUpDelaySeconds, 0, 600);
+		giveUpHoldSeconds = Math.Clamp(giveUpHoldSeconds, 0.5, 10.0);
+		cprSuccessCheckTimeoutSeconds = Math.Clamp(cprSuccessCheckTimeoutSeconds, 1.0, 300.0);
+		medicCheckRadiusMeters = Math.Clamp(medicCheckRadiusMeters, 0.0, 1000.0);
+		medicTreatmentSpeedMultiplier = Math.Clamp(medicTreatmentSpeedMultiplier, 0.1, 10.0);
+		postRevivePenaltyDurationSeconds = Math.Clamp(postRevivePenaltyDurationSeconds, 0.0, 3600.0);
+		postReviveStaminaDrainMultiplier = Math.Clamp(postReviveStaminaDrainMultiplier, 1.0, 10.0);
 		postReviveInitialStaminaCap = Math.Clamp(postReviveInitialStaminaCap, 0.0, 1.0);
 	}
 
@@ -129,7 +98,6 @@ sealed class KDK_MedicalConfig
 	protected static bool s_bClientSynced;
 	protected static int s_iClientCriticalGiveUpDelaySeconds = 15;
 	protected static float s_fClientGiveUpHoldSeconds = 1.5;
-	protected static float s_fClientMedicCheckRadiusMeters = 150.0;
 	protected static float s_fClientMedicTreatmentSpeedMultiplier = 1.5;
 	protected static float s_fClientPostReviveStaminaDrainMultiplier = 1.5;
 	protected static float s_fClientPostReviveInitialStaminaCap = 0.45;
@@ -318,12 +286,11 @@ sealed class KDK_MedicalConfig
 		}
 	}
 
-	static void ApplyClientSync(int criticalDelay, float holdSeconds, float medicRadius, float medicSpeed, int painEffectType, float staminaMult, float staminaCap)
+	static void ApplyClientSync(int criticalDelay, float holdSeconds, float medicSpeed, int painEffectType, float staminaMult, float staminaCap)
 	{
 		s_bClientSynced = true;
 		s_iClientCriticalGiveUpDelaySeconds = criticalDelay;
 		s_fClientGiveUpHoldSeconds = holdSeconds;
-		s_fClientMedicCheckRadiusMeters = medicRadius;
 		s_fClientMedicTreatmentSpeedMultiplier = medicSpeed;
 		s_eClientPainEffectType = painEffectType;
 		s_fClientPostReviveStaminaDrainMultiplier = staminaMult;
@@ -348,10 +315,7 @@ sealed class KDK_MedicalConfig
 
 	static float GetMedicCheckRadiusMeters()
 	{
-		if (Replication.IsServer())
-			return Get().medicCheckRadiusMeters;
-
-		return s_fClientMedicCheckRadiusMeters;
+		return Get().medicCheckRadiusMeters;
 	}
 
 	static float GetMedicTreatmentSpeedMultiplier()

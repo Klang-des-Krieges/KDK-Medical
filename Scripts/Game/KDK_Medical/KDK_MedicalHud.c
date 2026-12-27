@@ -2,6 +2,7 @@ sealed class KDK_MedicalHud
 {
 	protected static const ResourceName UNCONSCIOUS_LAYOUT = "{6A7E4D1C8B2F9301}UI/layouts/KDK_Medical_UnconsciousHud.layout";
 	protected static const int GIVEUP_COOLDOWN_MS = 2000;
+	protected static const float RELEASE_DEBOUNCE_SECONDS = 0.15;
 
 	protected static Widget s_wUnconsciousRoot;
 	protected static TextWidget s_wStateText;
@@ -18,7 +19,8 @@ sealed class KDK_MedicalHud
 	protected static int s_iLastUpdateTick;
 	protected static float s_fHoldSeconds;
 	protected static int s_iLastGiveUpSentTick;
-	protected static bool s_bFirePolled;
+	protected static bool s_bFireWasUp;
+	protected static float s_fFireUpSeconds;
 	protected static bool s_bFireReleased;
 
 	static void Update(notnull SCR_HUDManagerComponent hudManager)
@@ -121,7 +123,8 @@ sealed class KDK_MedicalHud
 	{
 		s_UnconsciousCharacter = null;
 		s_bHudHidden = false;
-		s_bFirePolled = false;
+		s_bFireWasUp = false;
+		s_fFireUpSeconds = 0;
 		s_bFireReleased = false;
 		if (s_wUnconsciousRoot)
 			s_wUnconsciousRoot.SetVisible(false);
@@ -161,12 +164,20 @@ sealed class KDK_MedicalHud
 		}
 
 		int remainingMs = KDK_RespawnLogic.GetLocalBlockRemainingMs();
-		if (!pollFire || remainingMs > 0)
+		bool canRelease = pollFire && remainingMs <= 0;
+		if (!canRelease)
 			s_bFireReleased = false;
-		else if (s_bFirePolled && !holdingFire)
+
+		bool fireUp = canRelease && !holdingFire;
+		if (fireUp && s_bFireWasUp)
+			s_fFireUpSeconds += dt;
+		else
+			s_fFireUpSeconds = 0;
+
+		s_bFireWasUp = fireUp;
+		if (s_fFireUpSeconds >= RELEASE_DEBOUNCE_SECONDS)
 			s_bFireReleased = true;
 
-		s_bFirePolled = pollFire;
 		bool countingHold = holdingFire && s_bFireReleased;
 
 		s_wUnconsciousRoot.SetVisible(!menuOpen && (!s_bHudHidden || countingHold));

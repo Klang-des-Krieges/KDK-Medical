@@ -3,14 +3,14 @@
 ## Verletzungen und Zweite Chance
 
 - Blutverlust, Blutvolumen und Medikamente folgen ACE Medical Circulation. Gewöhnliche Ohnmacht löst keinen Herzstillstand aus.
-- Tödliche Treffer an Brust oder Bauch versetzen Spieler einmalig pro Vorfall in einen kritischen Zustand statt in den sofortigen Tod. Kopftreffer und tödliche Stürze töten direkt.
-- Nach einer Wiederbelebung kann jeder weitere tödliche Treffer erneut eine Zweite Chance auslösen.
+- Tödliche Treffer an jedem Körperteil außer dem Kopf versetzen Spieler in einen kritischen Zustand statt in den sofortigen Tod. Kopftreffer und tödliche Stürze töten direkt.
+- Ein weiterer tödlicher Treffer während der Bewusstlosigkeit tötet. Nach dem Aufwachen ist eine erneute Zweite Chance möglich.
 - Schwere Explosionen, schwere Kaliber, Hohlladungstreffer, Feuertod und tödliche Fahrzeugkollisionen umgehen die Zweite Chance und töten sofort. Leuchtspur- und Brandmunition gilt nicht als Feuertod.
-- Wer den kritischen Zustand verursacht hat, erhält den Abschuss. Tötet ein Verbündeter den Patienten durch eigenen Schaden, zählt der Abschuss für den Verbündeten.
+- Wer den kritischen Zustand verursacht hat, erhält den Abschuss. Gibt ein anderer Gegner dem Patienten den Rest, erhält dieser den Abschuss. Stammt der letzte Schaden vor dem Tod von einem Verbündeten, zählt der Abschuss für den Verbündeten, auch wenn der Patient danach verblutet.
 - KI-Soldaten sterben ohne Zweite Chance wie im Basisspiel.
 - Tourniquets stoppen Blutungen nahezu vollständig.
 - Ein visueller Schmerzeffekt tritt nur nach dem Erwachen aus einem kritischen Zustand auf.
-- Spieler können im kritischen Zustand verbluten und sterben nach fünf Minuten ohne Behandlung automatisch. Die Zeit pausiert während einer Behandlung und endet nach einer erfolgreichen Wiederbelebung.
+- Spieler können verbluten. Kritisch verletzte Spieler sterben nach fünf Minuten ohne Behandlung automatisch. Die Zeit pausiert während einer Behandlung und endet nach einer erfolgreichen Wiederbelebung.
 
 ## Sanitäter und Wiederbelebung
 
@@ -21,7 +21,7 @@
 - Puls und Blutdruck können am Patienten überprüft werden.
 - Alle Spieler können Medikamente im Arsenal beziehen und verabreichen. In der Kategorie „ALL“ des WCS-Loadout-Editors stehen die zusätzlichen Medikamente am Ende.
 - Sanitäter wenden Verbände, Tourniquets, Kochsalzlösung, Epinephrin und das MedicalKit mit anderthalbfacher Geschwindigkeit an.
-- Nach einer Wiederbelebung aus dem kritischen Zustand bestehen für 60 Sekunden Schmerzen und ein Ausdauermalus. Eine Folgebehandlung durch einen Sanitäter mit Morphin und dem MedicalKit hebt den Malus vorzeitig auf.
+- Nach dem Aufwachen aus einem kritischen Zustand bestehen für 60 Sekunden Schmerzen und ein Ausdauermalus. Eine Folgebehandlung durch einen Sanitäter mit Morphin und dem MedicalKit hebt den Malus vorzeitig auf. Bei voller Gesundheit reicht Morphin.
 - Bewusstlose Spieler lassen sich in eine Seiten- oder Rückenlage umlagern. Das medizinische Radialmenü steht über Strg + H bereit. Medizinischer Müll bleibt nach Behandlungen nicht liegen.
 
 ## Aufgeben und Übersicht
