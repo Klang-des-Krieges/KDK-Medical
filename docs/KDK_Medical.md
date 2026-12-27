@@ -23,7 +23,7 @@ Wichtige Standardwerte:
 | `litterEnabled` | `false` | Medizinischer Müll deaktiviert |
 | `painScreenEffectType` | `"WHITE_FLASH"` | Schmerz-Effekt (nur nach Second-Chance-Wiederbelebung sichtbar) |
 | `overkillDamageThreshold` | `300.0` | Schadensschwelle für sofortigen Tod ohne Zweite Chance |
-| `criticalTimeoutSeconds` | `300` | Automatischer Tod nach 5 Minuten im kritischen Zustand |
+| `criticalTimeoutSeconds` | `300` | Automatischer Tod nach 5 Minuten ohne Behandlung im kritischen Zustand, `0` schaltet das ab |
 | `criticalGiveUpDelaySeconds` | `15` | Sperrzeit für Aufgeben im kritischen Zustand |
 | `giveUpHoldSeconds` | `1.5` | Haltezeit der Feuertaste zum Aufgeben |
 | `cprSuccessCheckTimeoutSeconds` | `20.0` | Sekunden zwischen den Erfolgsprüfungen der Reanimation (ACE: 22) |
@@ -41,13 +41,14 @@ Wichtige Standardwerte:
 ## Second Chance, Overkill und Timeout
 
 - **Wiederholbare Zweite Chance**: ACE setzt beim Erwachen (`ALIVE`) den Second-Chance-Verlauf zurück, sodass jeder spätere tödliche Treffer erneut in den kritischen Zustand führen kann.
-- **Overkill-Bypass** (`KDK_MedicalSecondChance.c`): `SCR_CharacterHealthHitZone::ComputeEffectiveDamage` prüft auf dem Server:
-  - Explosionen und Splitter (Einzelschaden oder Summe innerhalb von 150 ms) ≥ `overkillDamageThreshold`
-  - Kinetische Treffer (z. B. schwere Kaliber / Fahrzeugwaffen) ≥ `overkillDamageThreshold`
-  - Tödlicher Feuer-/Brandschaden (`FIRE`, `INCENDIARY`) sowie tödliche Fahrzeugkollisionen (`COLLISION` auf physische HitZones)
+- **Overkill-Bypass** (`KDK_MedicalSecondChance.c`), geprüft auf dem Server:
+  - Kinetische Treffer (z. B. schwere Kaliber / Fahrzeugwaffen): Der Rohschaden des Geschosses beim Einschlag (`HijackDamageHandling`) erreicht `overkillDamageThreshold`. Trefferzonen-Multiplikatoren und Panzerung zählen nicht mit.
+  - Explosionen und Splitter: Der wirksame Schaden (Einzelschaden oder Summe innerhalb von 150 ms) erreicht `overkillDamageThreshold`.
+  - Tödlicher Feuerschaden (`FIRE` und Brandschaden über Zeit) sowie tödliche Fahrzeugkollisionen (`COLLISION` auf physische HitZones). Der einmalige Brandschaden beim Einschlag (`INCENDIARY`, z. B. Leuchtspur- oder Brandmunition) zählt nicht als Feuertod.
   - In diesen Fällen gibt `ACE_Medical_IsSecondChanceEnabled()` `false` zurück und tötet sofort.
-- **5-Minuten-Timeout**: `KDK_MedicalServerManager.c` beendet kritische Zustände nach `criticalTimeoutSeconds` automatisch.
-- **Kill-Zurechnung**: `m_KDK_DownedInstigator` speichert den letzten feindlichen Schadensverursacher. `Kill()` ersetzt Selbst-, Verblutungs- oder durch Heilung überschriebene Instigator durch diesen Angreifer, sodass `KDK_Stat_Log`, `KDK_Equipment_Stats`, `KDK_Round_Events_Combat` und `KDK-Leaderboard` den Abschuss korrekt zuordnen.
+- **5-Minuten-Timeout**: `KDK_MedicalServerManager.c` beendet kritische Zustände automatisch, wenn der Patient insgesamt `criticalTimeoutSeconds` lang nicht behandelt wurde. Während einer Behandlung pausiert die Zeit und läuft danach weiter. Nach einer erfolgreichen Reanimation endet sie ganz.
+- **Kill-Zurechnung**: `m_KDK_DownedInstigator` speichert den Angreifer, der den Spieler niedergestreckt hat. Er bekommt den Abschuss auch bei Selbstschaden, Verbluten, Aufgeben, Timeout oder wenn eine Heilung den Instigator überschrieben hat. Verursacht ein Verbündeter den letzten echten Schaden und stirbt der Patient daran, zählt der Abschuss für diesen Verbündeten (Teamkill). Aufgeben und Timeout zählen immer für den ursprünglichen Angreifer. So ordnen `KDK_Stat_Log`, `KDK_Equipment_Stats`, `KDK_Round_Events_Combat` und `KDK-Leaderboard` den Abschuss zu.
+- **Protokoll bei Umgehung der Sperre**: Stirbt ein Spieler im kritischen Zustand während der laufenden Aufgeben-Sperre, ohne dass `Kill()` aufgerufen wurde (kein Schaden, Verbluten, Timeout oder gültiges Aufgeben), schreibt der Server eine Warnung mit der Spieler-ID ins Log. Es gibt keine Strafe.
 
 ## Sanitäter-Rolle und Nachwirkung
 

@@ -25,7 +25,9 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 	protected float m_fKDK_LastOverkillTimeMS = -float.INFINITY;
 	protected float m_fKDK_ExplosiveBurstWindowEndMS = -float.INFINITY;
 	protected float m_fKDK_ExplosiveBurstAccumulated = 0;
-	protected float m_fKDK_CriticalStartTimeMS = -float.INFINITY;
+	protected float m_fKDK_CriticalLastUpdateMS = -float.INFINITY;
+	protected float m_fKDK_CriticalUntreatedMS = 0;
+	protected bool m_bKDK_KillRequested = false;
 	protected float m_fKDK_BeingTreatedUntilMS = -float.INFINITY;
 	protected IEntity m_KDK_TreatingUser;
 	protected bool m_bKDK_SupportStationTreating = false;
@@ -37,9 +39,12 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 	{
 		bool hijacked = super.HijackDamageHandling(damageContext);
 
+		if (Replication.IsServer() && !hijacked)
+			KDK_EvaluateImpactDamageForOverkill(damageContext);
+
 		if (Replication.IsServer() && !hijacked && damageContext.damageValue > 0 && damageContext.instigator)
 		{
-			if (damageContext.damageType != EDamageType.HEALING && damageContext.damageType != EDamageType.REGENERATION && damageContext.damageType != EDamageType.BLEEDING)
+			if (damageContext.damageType != EDamageType.HEALING && damageContext.damageType != EDamageType.REGENERATION && damageContext.damageType != EDamageType.BLEEDING && damageContext.damageType != EDamageType.ACE_MEDICAL_HYPOXIA)
 			{
 				if (damageContext.instigator.GetInstigatorType() != InstigatorType.INSTIGATOR_NONE)
 					m_KDK_LastDamagingInstigator = damageContext.instigator;
@@ -62,7 +67,7 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 		float worldTime = world.GetWorldTime();
 		EDamageType dmgType = damageContext.damageType;
 
-		if ((dmgType == EDamageType.FIRE || dmgType == EDamageType.INCENDIARY) && config.overkillFireEnabled)
+		if ((dmgType == EDamageType.FIRE || (dmgType == EDamageType.INCENDIARY && isDOT)) && config.overkillFireEnabled)
 		{
 			if (healthBefore - effectiveHealthDamage <= 0.01 || effectiveHealthDamage >= config.overkillDamageThreshold)
 			{
@@ -101,18 +106,21 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 				m_fKDK_LastOverkillTimeMS = worldTime;
 				KDK_MedicalConfig.Log(string.Format("Overkill durch Explosion/Splitter (Einzel=%1, Summe=%2, Schwelle=%3)", effectiveHealthDamage, m_fKDK_ExplosiveBurstAccumulated, config.overkillDamageThreshold));
 			}
+		}
+	}
 
+	protected void KDK_EvaluateImpactDamageForOverkill(notnull BaseDamageContext damageContext)
+	{
+		KDK_MedicalConfigData config = KDK_MedicalConfig.Get();
+		if (damageContext.damageType != EDamageType.KINETIC || !config.overkillHeavyKineticEnabled || damageContext.damageValue < config.overkillDamageThreshold || !GetOwner())
 			return;
-		}
 
-		if (dmgType == EDamageType.KINETIC && config.overkillHeavyKineticEnabled)
-		{
-			if (effectiveHealthDamage >= config.overkillDamageThreshold || damageContext.damageValue >= config.overkillDamageThreshold)
-			{
-				m_fKDK_LastOverkillTimeMS = worldTime;
-				KDK_MedicalConfig.Log(string.Format("Overkill durch schweres Kaliber (Effektiv=%1, Roh=%2, Schwelle=%3)", effectiveHealthDamage, damageContext.damageValue, config.overkillDamageThreshold));
-			}
-		}
+		ChimeraWorld world = GetOwner().GetWorld();
+		if (!world)
+			return;
+
+		m_fKDK_LastOverkillTimeMS = world.GetWorldTime();
+		KDK_MedicalConfig.Log(string.Format("Overkill durch schweres Kaliber (Roh=%1, Schwelle=%2)", damageContext.damageValue, config.overkillDamageThreshold));
 	}
 
 	override bool ACE_Medical_IsSecondChanceEnabled()
@@ -137,7 +145,9 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 		{
 			ChimeraWorld world = GetOwner().GetWorld();
 			if (world)
-				m_fKDK_CriticalStartTimeMS = world.GetWorldTime();
+				m_fKDK_CriticalLastUpdateMS = world.GetWorldTime();
+
+			m_fKDK_CriticalUntreatedMS = 0;
 
 			array<ref SCR_PersistentDamageEffect> effects = {};
 			FindDamageEffectsOnHitZone(GetResilienceHitZone(), effects);
@@ -155,7 +165,9 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 
 	override void ACE_Medical_ClearSecondChanceHistory()
 	{
-		m_fKDK_CriticalStartTimeMS = -float.INFINITY;
+		m_fKDK_CriticalLastUpdateMS = -float.INFINITY;
+		m_fKDK_CriticalUntreatedMS = 0;
+		m_bKDK_KillRequested = false;
 		m_fKDK_LastOverkillTimeMS = -float.INFINITY;
 		m_fKDK_ExplosiveBurstWindowEndMS = -float.INFINITY;
 		m_fKDK_ExplosiveBurstAccumulated = 0;
@@ -168,6 +180,8 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 
 	override void Kill(notnull Instigator instigator)
 	{
+		m_bKDK_KillRequested = true;
+
 		Instigator resolved = instigator;
 		if (Replication.IsServer() && m_KDK_DownedInstigator && m_KDK_DownedInstigator.GetInstigatorType() != InstigatorType.INSTIGATOR_NONE)
 		{
@@ -176,7 +190,7 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 			if (keepIncoming && instigatorEnt && KDK_MedicalHelper.AreFriendly(GetOwner(), instigatorEnt))
 			{
 				IEntity downedEnt = m_KDK_DownedInstigator.GetInstigatorEntity();
-				if (downedEnt && !KDK_MedicalHelper.AreFriendly(GetOwner(), downedEnt))
+				if (downedEnt && !KDK_MedicalHelper.AreFriendly(GetOwner(), downedEnt) && !KDK_IsLastDamagingInstigator(instigator))
 					keepIncoming = false;
 			}
 
@@ -185,6 +199,25 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 		}
 
 		super.Kill(resolved);
+	}
+
+	protected bool KDK_IsLastDamagingInstigator(notnull Instigator instigator)
+	{
+		if (!m_KDK_LastDamagingInstigator)
+			return false;
+
+		int playerId = instigator.GetInstigatorPlayerID();
+		int lastPlayerId = m_KDK_LastDamagingInstigator.GetInstigatorPlayerID();
+		if (playerId > 0 && lastPlayerId > 0)
+			return playerId == lastPlayerId;
+
+		IEntity instigatorEnt = instigator.GetInstigatorEntity();
+		return instigatorEnt && instigatorEnt == m_KDK_LastDamagingInstigator.GetInstigatorEntity();
+	}
+
+	bool KDK_WasKillRequested()
+	{
+		return m_bKDK_KillRequested;
 	}
 
 	void KDK_NoteIncapacitated()
@@ -216,9 +249,9 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 		return m_KDK_DownedInstigator;
 	}
 
-	bool KDK_IsCriticalTimedOut()
+	bool KDK_UpdateCriticalTimeout()
 	{
-		if (!Replication.IsServer() || !ACE_Medical_WasSecondChanceGranted() || m_fKDK_CriticalStartTimeMS < 0 || !GetOwner())
+		if (!Replication.IsServer() || !ACE_Medical_WasSecondChanceGranted() || m_fKDK_CriticalLastUpdateMS < 0 || !GetOwner())
 			return false;
 
 		int timeoutSeconds = KDK_MedicalConfig.Get().criticalTimeoutSeconds;
@@ -229,7 +262,17 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 		if (!world)
 			return false;
 
-		return (world.GetWorldTime() - m_fKDK_CriticalStartTimeMS) >= timeoutSeconds * 1000.0;
+		float worldTime = world.GetWorldTime();
+		float elapsedMS = worldTime - m_fKDK_CriticalLastUpdateMS;
+		m_fKDK_CriticalLastUpdateMS = worldTime;
+
+		if (m_ACE_Medical_Vitals && m_ACE_Medical_Vitals.WasRevived())
+			return false;
+
+		if (!KDK_IsBeingTreated())
+			m_fKDK_CriticalUntreatedMS += elapsedMS;
+
+		return m_fKDK_CriticalUntreatedMS >= timeoutSeconds * 1000.0;
 	}
 
 	void KDK_SetTreatingUser(IEntity user, float durationSeconds)

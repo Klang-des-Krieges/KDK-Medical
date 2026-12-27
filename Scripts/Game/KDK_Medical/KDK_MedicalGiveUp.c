@@ -45,6 +45,9 @@ modded class SCR_CharacterControllerComponent
 
 				case ECharacterLifeState.DEAD:
 				{
+					if (previousLifeState == ECharacterLifeState.INCAPACITATED && wasSecondChance && damageManager)
+						KDK_LogGiveUpLockBypass(damageManager);
+
 					m_iKDK_ServerIncapTick = -1;
 					if (damageManager)
 						damageManager.KDK_ClearPostRevivePenalty();
@@ -57,6 +60,21 @@ modded class SCR_CharacterControllerComponent
 
 		if (KDK_IsLocalPlayerCharacter() && newLifeState != ECharacterLifeState.INCAPACITATED)
 			KDK_MedicalClientState.ClearUnconsciousState();
+	}
+
+	protected void KDK_LogGiveUpLockBypass(notnull SCR_CharacterDamageManagerComponent damageManager)
+	{
+		if (damageManager.KDK_WasKillRequested() || m_iKDK_ServerIncapTick < 0)
+			return;
+
+		if (System.GetTickCount(m_iKDK_ServerIncapTick) >= KDK_MedicalConfig.GetCriticalGiveUpDelaySeconds() * 1000)
+			return;
+
+		int playerId = GetGame().GetPlayerManager().GetPlayerIdFromControlledEntity(GetOwner());
+		if (playerId <= 0 || !KDK_MedicalServerManager.HasFriendlyResponderNearby(GetOwner()))
+			return;
+
+		KDK_MedicalConfig.Log(string.Format("Spieler %1 ist waehrend der Aufgeben-Sperre ohne Schaden, Timeout oder gueltiges Aufgeben gestorben (moegliche Umgehung)", playerId), true);
 	}
 
 	override int KDK_GetRespawnBlockRemainingMs()

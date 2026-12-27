@@ -158,7 +158,7 @@ sealed class KDK_MedicalServerManager
 			SCR_PlayerController pc = controllers[i];
 			int pid = pc.GetPlayerId();
 
-			if (isIncapList[i] && damageManagers[i].KDK_IsCriticalTimedOut())
+			if (isIncapList[i] && damageManagers[i].KDK_UpdateCriticalTimeout())
 			{
 				KDK_MedicalConfig.Log(string.Format("Spieler %1 kritisch abgelaufen (Timeout)", pid));
 				KDK_MedicalHelper.KillWithOriginalInstigator(damageManagers[i]);
