@@ -17,6 +17,7 @@
 - Als Sanitäter gilt jeder Spieler, der ein MedicalKit bei sich trägt. Die Gruppenrolle spielt keine Rolle.
 - Das MedicalKit belegt einen Inventarplatz und heilt überall bis 100 Prozent.
 - Das MedicalKit passt samt Inhalt in den Fallschirm-Rucksack.
+- Jeder Rucksack fasst höchstens ein MedicalKit.
 - Epinephrin, Riechsalz, Metoprolol, Naloxon und Phenylephrin kosten jeweils einen Vorrat. Ein volles MedicalKit kostet 54 Vorräte.
 - Bei einer Zweiten Chance kommt es zum Herzstillstand. Helfer können den Kreislauf durch Herz-Lungen-Wiederbelebung wiederherstellen. Danach kann der Patient von selbst zu Bewusstsein kommen.
 - Die Herz-Lungen-Wiederbelebung prüft den Erfolg alle 20 Sekunden.
