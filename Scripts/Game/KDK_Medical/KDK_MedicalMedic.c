@@ -1,6 +1,9 @@
 [BaseContainerProps()]
 modded class ACE_Medical_ConsumableMedication
 {
+	protected static const float KDK_MORPHINE_HEAL_PER_SECOND = 0.5;
+	protected static const float KDK_MORPHINE_HEAL_DURATION_SECONDS = 25;
+
 	override void ApplyEffect(notnull IEntity target, notnull IEntity user, IEntity item, ItemUseParameters animParams)
 	{
 		super.ApplyEffect(target, user, item, animParams);
@@ -8,8 +11,25 @@ modded class ACE_Medical_ConsumableMedication
 		{
 			SCR_CharacterDamageManagerComponent manager = SCR_CharacterDamageManagerComponent.Cast(target.FindComponent(SCR_CharacterDamageManagerComponent));
 			if (manager)
+			{
+				KDK_AddMorphineHealing(manager, user);
 				manager.KDK_OnMorphineApplied(user);
+			}
 		}
+	}
+
+	protected void KDK_AddMorphineHealing(notnull SCR_CharacterDamageManagerComponent manager, notnull IEntity user)
+	{
+		if (manager.GetState() == EDamageState.DESTROYED || !manager.GetAllPersistentEffectsOfType(SCR_MorphineDamageEffect).IsEmpty())
+			return;
+
+		SCR_MorphineDamageEffect effect = new SCR_MorphineDamageEffect();
+		effect.SetInstigator(Instigator.CreateInstigator(user));
+		effect.SetDamageType(effect.GetDefaultDamageType());
+		effect.SetAffectedHitZone(manager.GetDefaultHitZone());
+		effect.SetDPS(-KDK_MORPHINE_HEAL_PER_SECOND);
+		effect.SetMaxDuration(KDK_MORPHINE_HEAL_DURATION_SECONDS);
+		manager.AddDamageEffect(effect);
 	}
 }
 
