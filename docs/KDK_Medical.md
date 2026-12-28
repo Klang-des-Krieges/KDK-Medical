@@ -41,7 +41,7 @@ Wichtige Standardwerte. Werte außerhalb des erlaubten Bereichs setzt der Server
 
 ## Blut und Medikamente
 
-- Circulation bestimmt Blutvolumen, Blutungsschwellen und Medikamentenwirkung. Morphin wirkt über das Dosissystem von Circulation (Schmerzlinderung, niedrigerer Puls). Zusätzlich heilt es wie in Vanilla 25 Sekunden lang alle Körperteile um 0,5 Punkte pro Sekunde (`KDK_MedicalMedic.c`). Eine weitere Dosis während der laufenden Heilung wirkt nur als Medikament und heilt nicht zusätzlich. Im kritischen Zustand heilt Morphin die Körperteile ebenfalls, beendet aber weder den Herzstillstand noch die Bewusstlosigkeit. Eine Injektion durch einen Sanitäter zählt für die Nachbehandlung.
+- Circulation bestimmt Blutvolumen, Blutungsschwellen und Medikamentenwirkung. Morphin wirkt über das Dosissystem von Circulation (Schmerzlinderung, niedrigerer Puls). Zusätzlich heilt es wie in Vanilla 25 Sekunden lang alle Körperteile um 0,5 Punkte pro Sekunde (`KDK_MedicalMedic.c`). Eine weitere Dosis während der laufenden Heilung wirkt nur als Medikament und heilt nicht zusätzlich. Bei unverletzten Körperteilen startet keine Heilung, auch nicht für spätere Verletzungen. Gerät der Patient in den kritischen Zustand, endet eine laufende Heilung, damit sie einen tödlichen Kopftreffer nicht aufhebt. Eine neue Dosis heilt dann wieder die Körperteile, beendet aber weder den Herzstillstand noch die Bewusstlosigkeit. Eine Injektion durch einen Sanitäter zählt für die Nachbehandlung.
 
 - **Schmerzeffekt**: `ACE_Medical_PainScreenEffect` wird nur aktiviert, solange beim Spieler nach einer Second-Chance-Wiederbelebung der Nachwirkungs-Malus aktiv ist.
 

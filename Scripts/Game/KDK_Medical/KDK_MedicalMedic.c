@@ -23,6 +23,9 @@ modded class ACE_Medical_ConsumableMedication
 		if (manager.GetState() == EDamageState.DESTROYED || !manager.GetAllPersistentEffectsOfType(SCR_MorphineDamageEffect).IsEmpty())
 			return;
 
+		if (!KDK_HasDamagedBodyPart(manager))
+			return;
+
 		SCR_MorphineDamageEffect effect = new SCR_MorphineDamageEffect();
 		effect.SetInstigator(Instigator.CreateInstigator(user));
 		effect.SetDamageType(effect.GetDefaultDamageType());
@@ -30,6 +33,19 @@ modded class ACE_Medical_ConsumableMedication
 		effect.SetDPS(-KDK_MORPHINE_HEAL_PER_SECOND);
 		effect.SetMaxDuration(KDK_MORPHINE_HEAL_DURATION_SECONDS);
 		manager.AddDamageEffect(effect);
+	}
+
+	protected bool KDK_HasDamagedBodyPart(notnull SCR_CharacterDamageManagerComponent manager)
+	{
+		array<HitZone> hitZones = {};
+		manager.GetPhysicalHitZones(hitZones);
+		foreach (HitZone hitZone : hitZones)
+		{
+			if (SCR_RegeneratingHitZone.Cast(hitZone) && hitZone.GetDamageState() != EDamageState.UNDAMAGED)
+				return true;
+		}
+
+		return false;
 	}
 }
 
