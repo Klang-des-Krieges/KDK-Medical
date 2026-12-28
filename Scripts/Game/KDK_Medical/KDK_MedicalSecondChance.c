@@ -152,6 +152,12 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 					TerminateDamageEffect(effect);
 			}
 
+			array<ref SCR_PersistentDamageEffect> morphineEffects = GetAllPersistentEffectsOfType(SCR_MorphineDamageEffect);
+			foreach (SCR_PersistentDamageEffect morphineEffect : morphineEffects)
+			{
+				TerminateDamageEffect(morphineEffect);
+			}
+
 			KDK_CaptureDownedInstigator();
 		}
 
