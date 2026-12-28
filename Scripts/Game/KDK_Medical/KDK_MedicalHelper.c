@@ -7,6 +7,9 @@ enum KDK_EMedicalPatientState
 
 sealed class KDK_MedicalHelper
 {
+	static const int MAX_MEDICAL_KITS_PER_BACKPACK = 1;
+	protected static ref map<ResourceName, bool> s_KDK_MedicalKitResourceCache;
+
 	static bool IsMedic(IEntity entity, array<SCR_ConsumableEffectBase> supplies = null)
 	{
 		ChimeraCharacter character = ChimeraCharacter.Cast(entity);
@@ -109,6 +112,161 @@ sealed class KDK_MedicalHelper
 		ResourceName prefab = data.GetPrefabName();
 		return prefab == "{AE578EEA4244D41F}Prefabs/Items/Equipment/Kits/MedicalKit_01/MedicalKit_01_US.et"
 			|| prefab == "{21EF98BFC1EB3793}Prefabs/Items/Equipment/Kits/MedicalKit_01/MedicalKit_01_USSR.et";
+	}
+
+	static bool IsMedicalKitResource(ResourceName resourceName)
+	{
+		if (resourceName.IsEmpty())
+			return false;
+
+		if (resourceName == "{AE578EEA4244D41F}Prefabs/Items/Equipment/Kits/MedicalKit_01/MedicalKit_01_US.et"
+			|| resourceName == "{21EF98BFC1EB3793}Prefabs/Items/Equipment/Kits/MedicalKit_01/MedicalKit_01_USSR.et"
+			|| resourceName == "{46FD263F0F368A92}Prefabs/Items/Equipment/Kits/MedicalKit_01/MedicalKit_01_base.et")
+			return true;
+
+		if (!s_KDK_MedicalKitResourceCache)
+			s_KDK_MedicalKitResourceCache = new map<ResourceName, bool>();
+
+		bool cached;
+		if (s_KDK_MedicalKitResourceCache.Find(resourceName, cached))
+			return cached;
+
+		Resource entityResource = Resource.Load(resourceName);
+		if (!entityResource.IsValid())
+			return false;
+
+		bool isMedicalKit = false;
+		BaseResourceObject resourceObj = entityResource.GetResource();
+		if (resourceObj)
+		{
+			IEntitySource entitySrc = resourceObj.ToEntitySource();
+			if (entitySrc)
+			{
+				for (int i, count = entitySrc.GetComponentCount(); i < count; i++)
+				{
+					IEntityComponentSource componentSrc = entitySrc.GetComponent(i);
+					if (!componentSrc)
+						continue;
+
+					typename compType = componentSrc.GetClassName().ToType();
+					if (compType && compType.IsInherited(ACE_Medical_MedicalKitInventoryStorageComponent))
+					{
+						isMedicalKit = true;
+						break;
+					}
+				}
+			}
+		}
+
+		s_KDK_MedicalKitResourceCache.Set(resourceName, isMedicalKit);
+		return isMedicalKit;
+	}
+
+	static bool IsBackpackStorage(BaseInventoryStorageComponent storage)
+	{
+		if (!storage)
+			return false;
+
+		IEntity owner = storage.GetOwner();
+		if (!owner)
+			return false;
+
+		BaseLoadoutClothComponent cloth = BaseLoadoutClothComponent.Cast(owner.FindComponent(BaseLoadoutClothComponent));
+		if (!cloth)
+			return false;
+
+		LoadoutAreaType areaType = cloth.GetAreaType();
+		return areaType && areaType.IsInherited(LoadoutBackpackArea);
+	}
+
+	static BaseInventoryStorageComponent FindBackpackStorage(BaseInventoryStorageComponent storage)
+	{
+		BaseInventoryStorageComponent current = storage;
+		int depth = 0;
+		while (current && depth < 16)
+		{
+			if (IsBackpackStorage(current))
+				return current;
+
+			InventoryStorageSlot parentSlot = current.GetParentSlot();
+			if (!parentSlot)
+				break;
+
+			current = parentSlot.GetStorage();
+			depth++;
+		}
+
+		return null;
+	}
+
+	static bool IsEntityInsideStorage(IEntity item, BaseInventoryStorageComponent storage)
+	{
+		if (!item || !storage)
+			return false;
+
+		InventoryItemComponent itemComp = InventoryItemComponent.Cast(item.FindComponent(InventoryItemComponent));
+		if (!itemComp)
+			return false;
+
+		InventoryStorageSlot slot = itemComp.GetParentSlot();
+		int depth = 0;
+		while (slot && depth < 16)
+		{
+			BaseInventoryStorageComponent parentStorage = slot.GetStorage();
+			if (!parentStorage)
+				break;
+
+			if (parentStorage == storage)
+				return true;
+
+			slot = parentStorage.GetParentSlot();
+			depth++;
+		}
+
+		return false;
+	}
+
+	static int CountMedicalKitsInItem(IEntity item)
+	{
+		if (!item)
+			return 0;
+
+		if (IsMedicalKitItem(item))
+			return 1;
+
+		BaseInventoryStorageComponent itemStorage = BaseInventoryStorageComponent.Cast(item.FindComponent(BaseInventoryStorageComponent));
+		if (!itemStorage)
+			return 0;
+
+		return CountMedicalKitsInStorage(itemStorage);
+	}
+
+	static int CountMedicalKitsInStorage(BaseInventoryStorageComponent storage, IEntity excludeItem = null)
+	{
+		if (!storage)
+			return 0;
+
+		array<IEntity> items = {};
+		storage.GetAll(items, true);
+
+		BaseInventoryStorageComponent excludeStorage;
+		if (excludeItem)
+			excludeStorage = BaseInventoryStorageComponent.Cast(excludeItem.FindComponent(BaseInventoryStorageComponent));
+
+		int count = 0;
+		foreach (IEntity stored : items)
+		{
+			if (!stored || stored == excludeItem)
+				continue;
+
+			if (excludeStorage && IsEntityInsideStorage(stored, excludeStorage))
+				continue;
+
+			if (IsMedicalKitItem(stored))
+				count++;
+		}
+
+		return count;
 	}
 
 	static bool IsMedicSpeedConsumable(SCR_EConsumableType consumableType)
