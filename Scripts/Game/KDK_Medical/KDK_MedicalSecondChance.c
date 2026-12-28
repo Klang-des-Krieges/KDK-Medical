@@ -8,7 +8,12 @@ modded class SCR_CharacterHealthHitZone : SCR_HitZone
 		{
 			SCR_CharacterDamageManagerComponent damageManager = SCR_CharacterDamageManagerComponent.Cast(GetHitZoneContainer());
 			if (damageManager)
+			{
 				damageManager.KDK_EvaluateHealthDamageForOverkill(damageContext, effectiveDamage, GetHealth(), isDOT);
+
+				if (GetDamageState() == EDamageState.DESTROYED && !damageManager.IsDestroyed())
+					damageManager.KDK_HandleDamageOnDestroyedHealth(damageContext);
+			}
 		}
 
 		return effectiveDamage;
@@ -115,6 +120,19 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 				KDK_MedicalConfig.Log(string.Format("Overkill durch schweres Kaliber (Effektiv=%1, Roh=%2, Schwelle=%3)", effectiveHealthDamage, damageContext.damageValue, config.overkillDamageThreshold));
 			}
 		}
+	}
+
+	void KDK_HandleDamageOnDestroyedHealth(notnull BaseDamageContext damageContext)
+	{
+		if (!Replication.IsServer() || m_bKDK_KillRequested || !ACE_Medical_ShouldDeactivateSecondChance())
+			return;
+
+		Instigator instigator = damageContext.instigator;
+		if (!instigator)
+			instigator = GetInstigator();
+
+		m_bKDK_KillRequested = true;
+		GetGame().GetCallqueue().Call(Kill, instigator);
 	}
 
 	override bool ACE_Medical_IsSecondChanceEnabled()
@@ -392,5 +410,20 @@ modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 		}
 
 		return false;
+	}
+}
+
+modded class ACE_Medical_SecondChanceSystem : GameSystem
+{
+	override protected void HandleSecondChanceDeactivation(SCR_CharacterDamageManagerComponent damageManager)
+	{
+		super.HandleSecondChanceDeactivation(damageManager);
+
+		if (!damageManager || damageManager.IsDestroyed())
+			return;
+
+		SCR_CharacterHealthHitZone healthHitZone = SCR_CharacterHealthHitZone.Cast(damageManager.GetHitZoneByName("Health"));
+		if (healthHitZone && healthHitZone.GetDamageState() == EDamageState.DESTROYED)
+			ApplySecondChanceRegenToHitZone(damageManager, healthHitZone);
 	}
 }
