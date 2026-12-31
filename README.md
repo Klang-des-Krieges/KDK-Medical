@@ -23,6 +23,7 @@
 - Die Herz-Lungen-Wiederbelebung prüft den Erfolg alle 20 Sekunden.
 - Puls und Blutdruck können am Patienten überprüft werden.
 - Alle Spieler können Medikamente im Arsenal beziehen und verabreichen. In der Kategorie „ALL“ des WCS-Loadout-Editors stehen die zusätzlichen Medikamente am Ende.
+- Ein Beutel Kochsalzlösung füllt in 90 Sekunden die Hälfte des Blutvolumens auf statt ein Viertel.
 - Morphin lindert neben der Heilung auch Schmerzen, senkt den Puls und ist jederzeit anwendbar. Weitere Dosen während einer laufenden Heilung heilen nicht zusätzlich. Ein kritischer Zustand beendet die laufende Heilung.
 - Sanitäter wenden Verbände, Tourniquets, Kochsalzlösung, Epinephrin und das MedicalKit mit anderthalbfacher Geschwindigkeit an.
 - Nach dem Aufwachen aus einem kritischen Zustand bestehen für 60 Sekunden Schmerzen und ein Ausdauermalus. Eine Folgebehandlung durch einen Sanitäter mit Morphin und dem MedicalKit hebt den Malus vorzeitig auf. Bei voller Gesundheit reicht Morphin.
