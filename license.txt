@@ -19,4 +19,8 @@ but WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 
-A full copy of this license can be found in the file LICENSE.
+Full license text (also in the file LICENSE):
+https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+
+Complete source code, each release tagged with its version number:
+https://github.com/Klang-des-Krieges/KDK-Medical
