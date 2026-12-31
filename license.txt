@@ -22,5 +22,5 @@ GNU General Public License for more details.
 Full license text (also in the file LICENSE):
 https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
 
-Complete source code, each release tagged with its version number:
-https://github.com/Klang-des-Krieges/KDK-Medical
+Complete source code of version 1.0.7:
+https://github.com/Klang-des-Krieges/KDK-Medical/tree/v1.0.7
