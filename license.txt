@@ -1,0 +1,22 @@
+KDK-Medical - ACE Medical tweaks for Klang des Krieges
+Copyright (C) 2026  zJanny (Klang des Krieges)
+
+This mod is based on and contains parts of ACE Anvil:
+ACE Anvil - An experimental realism mod for Arma Reforger
+Copyright (C) 2024  acemod
+https://github.com/acemod/ACE-Anvil
+
+KDK-Medical is an unofficial modification. It is not affiliated with or
+endorsed by the ACE team.
+
+This program is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation; either version 2 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+A full copy of this license can be found in the file LICENSE.
