@@ -1,3 +1,5 @@
+// Based on ACE Anvil, Copyright (C) 2024 acemod, https://github.com/acemod/ACE-Anvil
+// Changed by zJanny (Klang des Krieges), 2026-12-17 to 2026-12-19. GPL-2.0-or-later, see license.txt
 modded class ACE_Medical_PainScreenEffect : SCR_BaseScreenEffect
 {
 	override void DisplayControlledEntityChanged(IEntity from, IEntity to)

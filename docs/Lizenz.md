@@ -12,4 +12,4 @@ Bei jeder Workshop-Veröffentlichung:
 - Den veröffentlichten Commit mit der Versionsnummer taggen (z. B. `v1.0.7`). Der Quellcode muss unter dem Link in `license.txt` ohne Anmeldung erreichbar sein.
 - Die Mod nicht so benennen, dass sie wie eine offizielle ACE-Version wirkt.
 
-Dateien, die aus ACE übernommen und geändert werden, brauchen einen Hinweis auf die Änderung mit Datum.
+Dateien, die auf ACE aufbauen, brauchen einen Hinweis auf die Änderung mit Datum. Bei Skripten steht er in den ersten beiden Zeilen, zusätzlich listet `license.txt` alle betroffenen Dateien auf. Configs und Prefabs stehen nur in `license.txt`. Bei jeder Änderung einer solchen Datei das Datum an beiden Stellen anpassen.

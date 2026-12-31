@@ -1,3 +1,5 @@
+// Based on ACE Anvil, Copyright (C) 2024 acemod, https://github.com/acemod/ACE-Anvil
+// Changed by zJanny (Klang des Krieges), 2026-12-17 to 2026-12-28. GPL-2.0-or-later, see license.txt
 modded class SCR_CharacterHealthHitZone : SCR_HitZone
 {
 	override float ComputeEffectiveDamage(notnull BaseDamageContext damageContext, bool isDOT)

@@ -1,3 +1,5 @@
+// Based on ACE Anvil, Copyright (C) 2024 acemod, https://github.com/acemod/ACE-Anvil
+// Changed by zJanny (Klang des Krieges), 2026-12-19. GPL-2.0-or-later, see license.txt
 modded class SCR_CharacterDamageManagerComponent : SCR_DamageManagerComponent
 {
 	bool KDK_NeedsCPR()
