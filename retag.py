@@ -9,7 +9,7 @@ from pathlib import Path
 # Configuration
 REMOTE = "origin"
 LICENSE_FILE = Path("license.txt")
-BASE_VERSION = "1.0.7"
+VERSION_LINE = re.compile(r"Complete source code of version (\d+\.\d+\.\d+)")
 
 
 def git(*args):
@@ -29,6 +29,26 @@ def git(*args):
 def confirm(message):
     answer = input(f"\n{message} [y/N]: ").strip().lower()
     return answer in ("y", "yes")
+
+
+def version_tuple(version):
+    return tuple(int(part) for part in version.split("."))
+
+
+def read_current_version(content):
+    """Read the last released version from license.txt."""
+    match = VERSION_LINE.search(content)
+    if not match:
+        sys.exit(
+            f"Error: No line 'Complete source code of version X.Y.Z' "
+            f"found in {LICENSE_FILE}."
+        )
+    return match.group(1)
+
+
+def version_regex(version):
+    """Match the version exactly, not as part of a longer number."""
+    return re.compile(rf"(?<![\d.]){re.escape(version)}(?![\d.])")
 
 
 def main():
@@ -52,11 +72,31 @@ def main():
     if not branch:
         sys.exit("Error: You are in detached HEAD state.")
 
+    # Read current version from license.txt
+    if not LICENSE_FILE.is_file():
+        sys.exit(f"Error: {LICENSE_FILE} not found.")
+
+    content = LICENSE_FILE.read_text(encoding="utf-8")
+    current_version = read_current_version(content)
+
+    major, minor, patch = version_tuple(current_version)
+    suggested_version = f"{major}.{minor}.{patch + 1}"
+
+    print(f"Current version in {LICENSE_FILE}: {current_version}")
+
     # Ask for version
-    version = input("Enter the new version (e.g. 1.0.8): ").strip()
+    version = input(
+        f"Enter the new version [{suggested_version}]: "
+    ).strip() or suggested_version
 
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
         sys.exit("Error: Invalid version format.")
+
+    if version_tuple(version) <= version_tuple(current_version):
+        sys.exit(
+            f"Error: New version {version} must be greater than "
+            f"{current_version}."
+        )
 
     tag = f"v{version}"
 
@@ -76,25 +116,14 @@ def main():
     print(f"Tag {tag} created.")
 
     # Update license.txt
-    if not LICENSE_FILE.is_file():
-        sys.exit(f"Error: {LICENSE_FILE} not found.")
-
-    content = LICENSE_FILE.read_text(encoding="utf-8")
-
-    occurrences = content.count(BASE_VERSION)
-
-    if occurrences == 0:
-        sys.exit(
-            f"Error: Version {BASE_VERSION} was not found "
-            f"in {LICENSE_FILE}."
-        )
-
-    updated = content.replace(BASE_VERSION, version)
+    updated, occurrences = version_regex(current_version).subn(
+        version, content
+    )
 
     LICENSE_FILE.write_text(updated, encoding="utf-8")
 
     print(f"\nUpdated {LICENSE_FILE}")
-    print(f"Replaced {BASE_VERSION} with {version}")
+    print(f"Replaced {current_version} with {version}")
     print(f"Occurrences changed: {occurrences}")
 
     # Show changes
