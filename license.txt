@@ -8,7 +8,7 @@ https://github.com/acemod/ACE-Anvil
 
 Files based on ACE Anvil and changed by zJanny (Klang des Krieges):
 - Scripts/Game/KDK_Medical/KDK_MedicalCirculation.c (2026-12-19)
-- Scripts/Game/KDK_Medical/KDK_MedicalGiveUp.c (2026-12-17 to 2026-12-27)
+- Scripts/Game/KDK_Medical/KDK_MedicalGiveUp.c (2026-12-17 to 2027-01-01)
 - Scripts/Game/KDK_Medical/KDK_MedicalMedic.c (2026-12-17 to 2026-12-28)
 - Scripts/Game/KDK_Medical/KDK_MedicalMorphine.c (2026-12-17 to 2026-12-19)
 - Scripts/Game/KDK_Medical/KDK_MedicalSecondChance.c (2026-12-17 to 2026-12-28)

@@ -330,6 +330,28 @@ sealed class KDK_MedicalHelper
 		return Instigator.CreateInstigator(null);
 	}
 
+	static int GetLocalGiveUpBlockRemainingMs()
+	{
+		SCR_ChimeraCharacter character = SCR_ChimeraCharacter.Cast(SCR_PlayerController.GetLocalControlledEntity());
+		if (!character)
+			return 0;
+
+		SCR_CharacterControllerComponent controller = SCR_CharacterControllerComponent.Cast(character.GetCharacterController());
+		if (!controller)
+			return 0;
+
+		int remaining = controller.KDK_Medical_GetGiveUpBlockRemainingMs();
+		if (remaining < 0)
+			return 0;
+
+		return remaining;
+	}
+
+	static int ToSeconds(int milliseconds)
+	{
+		return (milliseconds + 999) / 1000;
+	}
+
 	static void KillWithOriginalInstigator(notnull SCR_CharacterDamageManagerComponent damageManager)
 	{
 		if (!Replication.IsServer())

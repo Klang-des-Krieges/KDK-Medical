@@ -163,7 +163,7 @@ sealed class KDK_MedicalHud
 			holdingFire = inputManager.GetActionValue("CharacterFire") > 0.5 || inputManager.GetActionValue("MouseLeft") > 0.5;
 		}
 
-		int remainingMs = KDK_RespawnLogic.GetLocalBlockRemainingMs();
+		int remainingMs = KDK_MedicalHelper.GetLocalGiveUpBlockRemainingMs();
 		bool canRelease = pollFire && remainingMs <= 0;
 		if (!canRelease)
 			s_bFireReleased = false;
@@ -229,7 +229,7 @@ sealed class KDK_MedicalHud
 			s_fHoldSeconds = 0;
 			if (s_wGiveUpText)
 			{
-				s_wGiveUpText.SetText(WidgetManager.Translate("#KDK-Medical_GiveUpLocked", KDK_RespawnLogic.ToSeconds(remainingMs).ToString()));
+				s_wGiveUpText.SetText(WidgetManager.Translate("#KDK-Medical_GiveUpLocked", KDK_MedicalHelper.ToSeconds(remainingMs).ToString()));
 				s_wGiveUpText.SetColor(Color(0.70, 0.72, 0.75, 1.0));
 			}
 
