@@ -1,8 +1,9 @@
 // Based on ACE Anvil, Copyright (C) 2024 acemod, https://github.com/acemod/ACE-Anvil
-// Changed by zJanny (Klang des Krieges), 2026-12-17 to 2026-12-27. GPL-2.0-or-later, see license.txt
+// Changed by zJanny (Klang des Krieges), 2026-12-17 to 2027-01-01. GPL-2.0-or-later, see license.txt
 modded class SCR_CharacterControllerComponent
 {
 	protected int m_iKDK_ServerIncapTick = -1;
+	protected int m_iKDK_MedicalIncapTick = -1;
 
 	override void OnLifeStateChanged(ECharacterLifeState previousLifeState, ECharacterLifeState newLifeState, bool isJIP)
 	{
@@ -60,8 +61,22 @@ modded class SCR_CharacterControllerComponent
 			}
 		}
 
-		if (KDK_IsLocalPlayerCharacter() && newLifeState != ECharacterLifeState.INCAPACITATED)
+		if (previousLifeState != newLifeState)
+		{
+			if (newLifeState == ECharacterLifeState.INCAPACITATED)
+				m_iKDK_MedicalIncapTick = System.GetTickCount();
+			else
+				m_iKDK_MedicalIncapTick = -1;
+		}
+
+		if (KDK_Medical_IsLocalPlayerCharacter() && newLifeState != ECharacterLifeState.INCAPACITATED)
 			KDK_MedicalClientState.ClearUnconsciousState();
+	}
+
+	protected bool KDK_Medical_IsLocalPlayerCharacter()
+	{
+		IEntity localEntity = SCR_PlayerController.GetLocalControlledEntity();
+		return localEntity && localEntity == GetOwner();
 	}
 
 	protected void KDK_LogGiveUpLockBypass(notnull SCR_CharacterDamageManagerComponent damageManager)
@@ -79,32 +94,34 @@ modded class SCR_CharacterControllerComponent
 		KDK_MedicalConfig.Log(string.Format("Spieler %1 ist waehrend der Aufgeben-Sperre ohne Schaden, Timeout oder gueltiges Aufgeben gestorben (moegliche Umgehung)", playerId), true);
 	}
 
-	override int KDK_GetRespawnBlockRemainingMs()
+	int KDK_Medical_GetGiveUpBlockRemainingMs()
 	{
-		int baseRemaining = super.KDK_GetRespawnBlockRemainingMs();
 		if (GetLifeState() != ECharacterLifeState.INCAPACITATED)
-			return 0;
+			return -1;
 
-		if (!KDK_IsLocalPlayerCharacter())
-			return baseRemaining;
-
-		if (KDK_MedicalClientState.IsLocalCritical())
+		if (KDK_Medical_IsLocalPlayerCharacter())
 		{
+			if (!KDK_MedicalClientState.IsLocalCritical())
+				return -1;
+
 			if (!KDK_MedicalClientState.HasFriendlyResponderNearby())
 				return 0;
 
+			if (m_iKDK_MedicalIncapTick < 0)
+				m_iKDK_MedicalIncapTick = System.GetTickCount();
+
 			int delayMs = KDK_MedicalClientState.GetCurrentLockDurationMs();
-			int remaining = delayMs - System.GetTickCount(m_iKDK_IncapacitatedTick);
+			int remaining = delayMs - System.GetTickCount(m_iKDK_MedicalIncapTick);
 			if (remaining < 0)
 				remaining = 0;
 
 			return remaining;
 		}
 
-		if (Replication.IsServer() && KDK_IsServerCritical() && !KDK_MedicalServerManager.HasFriendlyResponderNearby(GetOwner()))
-			return 0;
+		if (Replication.IsServer() && KDK_IsServerCritical())
+			return KDK_GetServerGiveUpRemainingMs();
 
-		return baseRemaining;
+		return -1;
 	}
 
 	bool KDK_IsServerCritical()
@@ -133,6 +150,64 @@ modded class SCR_CharacterControllerComponent
 			remaining = 0;
 
 		return remaining;
+	}
+}
+
+modded class PauseMenuUI
+{
+	protected static const float KDK_MEDICAL_PAUSE_UPDATE_INTERVAL_S = 0.25;
+
+	protected SCR_ButtonTextComponent m_KDK_MedicalRespawnButton;
+	protected bool m_bKDK_MedicalRespawnBlocked;
+	protected float m_fKDK_MedicalUpdateTimer;
+
+	override void OnMenuOpen()
+	{
+		super.OnMenuOpen();
+
+		m_KDK_MedicalRespawnButton = null;
+		m_bKDK_MedicalRespawnBlocked = false;
+		m_fKDK_MedicalUpdateTimer = 0;
+
+		if ("KDK_RespawnLogic".ToType())
+			return;
+
+		m_KDK_MedicalRespawnButton = SCR_ButtonTextComponent.GetButtonText("Respawn", m_wRoot);
+		if (m_KDK_MedicalRespawnButton)
+			KDK_MedicalUpdateRespawnButton(true);
+	}
+
+	override void OnMenuUpdate(float tDelta)
+	{
+		super.OnMenuUpdate(tDelta);
+
+		if (!m_KDK_MedicalRespawnButton)
+			return;
+
+		m_fKDK_MedicalUpdateTimer += tDelta;
+		if (m_fKDK_MedicalUpdateTimer < KDK_MEDICAL_PAUSE_UPDATE_INTERVAL_S)
+			return;
+
+		m_fKDK_MedicalUpdateTimer = 0;
+		KDK_MedicalUpdateRespawnButton(false);
+	}
+
+	override protected bool CanRespawn()
+	{
+		if (!"KDK_RespawnLogic".ToType() && KDK_MedicalHelper.GetLocalGiveUpBlockRemainingMs() > 0)
+			return false;
+
+		return super.CanRespawn();
+	}
+
+	protected void KDK_MedicalUpdateRespawnButton(bool menuOpened)
+	{
+		bool blocked = KDK_MedicalHelper.GetLocalGiveUpBlockRemainingMs() > 0;
+		if (!menuOpened && blocked == m_bKDK_MedicalRespawnBlocked)
+			return;
+
+		m_bKDK_MedicalRespawnBlocked = blocked;
+		m_KDK_MedicalRespawnButton.SetEnabled(!blocked);
 	}
 }
 

@@ -5,6 +5,9 @@ modded class SCR_UniversalInventoryStorageComponent
 		if (!super.CanStoreItem(item, slotID))
 			return false;
 
+		if (KDK_MedicalHelper.IsMedicalKitItem(GetOwner()) && (!item || !item.FindComponent(SCR_ConsumableItemComponent)))
+			return false;
+
 		BaseInventoryStorageComponent backpack = KDK_MedicalHelper.FindBackpackStorage(this);
 		if (!backpack)
 			return true;
