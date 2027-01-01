@@ -2,8 +2,7 @@
 
 `KDK-Medical` passt **ACE Medical Core Dev** (`6586079789278413`) und **ACE Medical Circulation Dev** (`65AD7D4F994EA327`) an. Ein tödlicher Treffer mit Zweiter Chance führt zum Herzstillstand. Gewöhnliche Ohnmacht löst keinen Herzstillstand aus.
 
-**Abhängigkeiten:** Arma Reforger, `ACE Core Dev` (`65AD7D0D9941A380`), `ACE Medical Core Dev` (`6586079789278413`), `ACE Medical Circulation Dev` (`65AD7D4F994EA327`). `ACE Medical Hitzones Dev` wird nicht verwendet; `KDK-Core` und `WCS_LoadoutEditor` sind keine Abhängigkeiten.
-
+**Abhängigkeiten:** Arma Reforger, `ACE Core Dev` (`65AD7D0D9941A380`), `ACE Medical Core Dev` (`6586079789278413`), `ACE Medical Circulation Dev` (`65AD7D4F994EA327`).
 ## Konfiguration (`$profile:KDK_Medical.json`)
 
 Beim Serverstart lädt `KDK_MedicalConfig.c` die Datei `$profile:KDK_Medical.json` (bzw. legt sie mit den Standardwerten neu an) und überträgt die ACE-Parameter über `ACE_SettingsHelper` auf `ACE_Medical_Core_Settings`. Änderungen greifen nach einem Server-Neustart.
